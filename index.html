@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>身心日志 · MindBody Log</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">◎</div>
+        <div>
+          <h1>身心日志</h1>
+          <p class="subtitle">本地记录 · 随时修改 · 纯打分复盘</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-open-export" class="btn btn-secondary" type="button">导出 / 给 AI</button>
+      </div>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="主导航">
+      <button class="tab-btn active" data-tab="log" role="tab" aria-selected="true" type="button">快速记录</button>
+      <button class="tab-btn" data-tab="timeline" role="tab" aria-selected="false" type="button">时间轴</button>
+      <button class="tab-btn" data-tab="insights" role="tab" aria-selected="false" type="button">统计复盘</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- 快速记录 -->
+      <section id="tab-log" class="tab-panel active" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2>记下此刻状态</h2>
+            <button id="btn-set-now" class="btn btn-ghost btn-sm" type="button">重置为当前时间</button>
+          </div>
+
+          <form id="log-form" novalidate>
+            <div class="form-row">
+              <label for="input-time">发生时间</label>
+              <input id="input-time" type="datetime-local" required />
+            </div>
+
+            <div class="form-row">
+              <label for="input-event">事件 / 简要备注 <span class="hint">（可选，也可只打分）</span></label>
+              <textarea id="input-event" rows="3" placeholder="例如：刚开完会有点头胀 / 午饭后犯困 / 昨晚1点睡"></textarea>
+            </div>
+
+            <div class="scores-grid">
+              <div class="score-box">
+                <div class="score-header">
+                  <span class="dot dot-energy"></span>
+                  <label for="input-energy">精力</label>
+                  <output id="out-energy" class="score-val">6</output>
+                </div>
+                <input id="input-energy" type="range" min="1" max="10" step="1" value="6" />
+                <div class="score-scale"><span>1 枯竭</span><span>5 一般</span><span>10 充沛</span></div>
+              </div>
+
+              <div class="score-box">
+                <div class="score-header">
+                  <span class="dot dot-mood"></span>
+                  <label for="input-mood">情绪</label>
+                  <output id="out-mood" class="score-val">6</output>
+                </div>
+                <input id="input-mood" type="range" min="1" max="10" step="1" value="6" />
+                <div class="score-scale"><span>1 低落</span><span>5 平稳</span><span>10 愉悦</span></div>
+              </div>
+
+              <div class="score-box">
+                <div class="score-header">
+                  <span class="dot dot-body"></span>
+                  <label for="input-body">身体</label>
+                  <output id="out-body" class="score-val">6</output>
+                </div>
+                <input id="input-body" type="range" min="1" max="10" step="1" value="6" />
+                <div class="score-scale"><span>1 不适</span><span>5 正常</span><span>10 轻松</span></div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>标签 <span class="hint">（点选关联因素，方便后续对比）</span></label>
+              <div id="log-tags" class="tags-wrap"></div>
+              <div class="add-tag-inline">
+                <input id="input-custom-tag" type="text" maxlength="12" placeholder="自定义标签（回车添加）" />
+                <button id="btn-add-tag" class="btn btn-secondary btn-sm" type="button">添加</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary btn-lg" type="submit">保存记录</button>
+              <span id="save-toast" class="save-toast" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>最近 5 条</h3>
+            <button id="btn-goto-timeline" class="btn btn-ghost btn-sm" type="button">查看全部 →</button>
+          </div>
+          <div id="recent-list" class="mini-list"></div>
+        </div>
+      </section>
+
+      <!-- 时间轴 -->
+      <section id="tab-timeline" class="tab-panel" role="tabpanel">
+        <div class="card toolbar-card">
+          <div class="toolbar">
+            <input id="filter-search" type="search" placeholder="搜索事件或标签..." />
+            <select id="filter-tag">
+              <option value="">全部标签</option>
+            </select>
+            <select id="filter-range">
+              <option value="all">全部时间</option>
+              <option value="7">近 7 天</option>
+              <option value="30">近 30 天</option>
+            </select>
+          </div>
+        </div>
+        <div id="timeline-container" class="timeline-container"></div>
+      </section>
+
+      <!-- 统计复盘 -->
+      <section id="tab-insights" class="tab-panel" role="tabpanel">
+        <div class="card toolbar-card">
+          <div class="insights-head">
+            <div class="insights-controls">
+              <div class="segmented" id="report-mode-group">
+                <button class="seg-btn active" data-mode="month" type="button">按月报告</button>
+                <button class="seg-btn" data-mode="year" type="button">按年报告</button>
+              </div>
+              <div class="period-picker">
+                <button id="btn-prev-period" class="icon-btn" type="button" aria-label="上一周期">‹</button>
+                <span id="period-label" class="period-label"></span>
+                <button id="btn-next-period" class="icon-btn" type="button" aria-label="下一周期">›</button>
+              </div>
+            </div>
+            <button id="btn-print-report" class="btn btn-secondary btn-sm no-print" type="button">打印 / 存 PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">记录条数</span>
+            <strong id="kpi-count" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label"><span class="dot dot-energy"></span> 平均精力</span>
+            <strong id="kpi-energy" class="kpi-value">-</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label"><span class="dot dot-mood"></span> 平均情绪</span>
+            <strong id="kpi-mood" class="kpi-value">-</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label"><span class="dot dot-body"></span> 平均身体</span>
+            <strong id="kpi-body" class="kpi-value">-</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 id="trend-chart-title">月度趋势曲线（按日均值）</h3>
+            <div class="legend">
+              <span><i class="dot dot-energy"></i>精力</span>
+              <span><i class="dot dot-mood"></i>情绪</span>
+              <span><i class="dot dot-body"></i>身体</span>
+            </div>
+          </div>
+          <div id="trend-chart" class="chart-box"></div>
+          <div id="report-highlights" class="report-highlights"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>时段分布（平均分）</h3>
+            <div id="time-of-day-chart" class="bar-list"></div>
+          </div>
+          <div class="card">
+            <h3>标签影响（平均分）</h3>
+            <div id="tag-impact-list" class="bar-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>数据仅保存在当前浏览器本地（localStorage），不上传任何服务器。</span>
+    </footer>
+  </div>
+
+  <!-- 编辑弹窗 -->
+  <div id="edit-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+      <div class="modal-head">
+        <h3 id="edit-modal-title">修改记录</h3>
+        <button id="btn-close-edit" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id" />
+        <div class="form-row">
+          <label for="edit-time">发生时间</label>
+          <input id="edit-time" type="datetime-local" required />
+        </div>
+        <div class="form-row">
+          <label for="edit-event">事件 / 备注</label>
+          <textarea id="edit-event" rows="3"></textarea>
+        </div>
+        <div class="scores-grid compact">
+          <div class="score-box">
+            <div class="score-header">
+              <span class="dot dot-energy"></span>
+              <label for="edit-energy">精力</label>
+              <output id="edit-out-energy" class="score-val">6</output>
+            </div>
+            <input id="edit-energy" type="range" min="1" max="10" step="1" />
+          </div>
+          <div class="score-box">
+            <div class="score-header">
+              <span class="dot dot-mood"></span>
+              <label for="edit-mood">情绪</label>
+              <output id="edit-out-mood" class="score-val">6</output>
+            </div>
+            <input id="edit-mood" type="range" min="1" max="10" step="1" />
+          </div>
+          <div class="score-box">
+            <div class="score-header">
+              <span class="dot dot-body"></span>
+              <label for="edit-body">身体</label>
+              <output id="edit-out-body" class="score-val">6</output>
+            </div>
+            <input id="edit-body" type="range" min="1" max="10" step="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>标签</label>
+          <div id="edit-tags" class="tags-wrap"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-delete-entry" class="btn btn-danger-ghost" type="button">删除这条</button>
+          <div class="right-btns">
+            <button id="btn-cancel-edit" class="btn btn-secondary" type="button">取消</button>
+            <button class="btn btn-primary" type="submit">保存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 导出 / AI 复盘弹窗 -->
+  <div id="export-modal" class="modal-backdrop" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-head">
+        <h3 id="export-modal-title">数据备份与 AI 复盘导出</h3>
+        <button id="btn-close-export" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="export-section">
+        <h4>1. 本地备份 / 恢复</h4>
+        <div class="btn-row">
+          <button id="btn-export-json" class="btn btn-secondary" type="button">导出 JSON 备份</button>
+          <button id="btn-export-csv" class="btn btn-secondary" type="button">导出 CSV 表格</button>
+          <label class="btn btn-secondary file-label">
+            导入 JSON
+            <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <div class="section-head-inline">
+          <h4>2. 复制摘要给 AI 分析</h4>
+          <label class="switch-label">
+            <input id="toggle-hide-event" type="checkbox" checked />
+            <span>脱敏（隐藏事件文本，只留时间/打分/标签）</span>
+          </label>
+        </div>
+        <textarea id="ai-export-preview" class="code-preview" rows="10" readonly></textarea>
+        <div class="btn-row right-align">
+          <span id="copy-toast" class="save-toast"></span>
+          <button id="btn-copy-ai" class="btn btn-primary" type="button">复制给 AI</button>
+        </div>
+      </div>
+
+      <div class="export-section danger-zone">
+        <button id="btn-clear-all" class="btn btn-danger-ghost btn-sm" type="button">清空全部本地数据</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
