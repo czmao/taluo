@@ -224,16 +224,22 @@
   }
 
   // ---------- Cat Paw Score Picker ----------
-  function pawArt(score) {
+  function pawArt(pickerId, score) {
+    const surfaceId = `${pickerId}-paw-${score}`;
     return `
-      <svg class="paw-art" viewBox="0 0 1312 1199" aria-hidden="true">
-        <g class="paw-surface">
-          <use href="#paw-photo" />
-          <g mask="url(#paw-pad-mask)">
-            <use href="#paw-photo" filter="url(#paw-tone-${score})" />
+      <span class="paw-art" aria-hidden="true">
+        <svg class="paw-base" viewBox="0 0 1312 1199">
+          <g id="${surfaceId}" class="paw-surface">
+            <use href="#paw-photo" />
+            <g mask="url(#paw-pad-mask)">
+              <use href="#paw-photo" filter="url(#paw-tone-${score})" />
+            </g>
           </g>
-        </g>
-      </svg>
+        </svg>
+        <span class="paw-touch-layer">
+          <svg viewBox="0 0 1312 1199"><use href="#${surfaceId}" /></svg>
+        </span>
+      </span>
     `;
   }
 
@@ -261,7 +267,7 @@
       btn.type = "button";
       btn.className = "paw-btn";
       btn.dataset.score = i;
-      btn.innerHTML = pawArt(i);
+      btn.innerHTML = pawArt(containerId, i);
       btn.setAttribute("role", "radio");
       btn.setAttribute("aria-label", `${i}分`);
       btn.setAttribute("aria-checked", String(scoreObj[dim] === i));
@@ -309,7 +315,11 @@
       PawMotion.release(box);
     }
     box.onpointercancel = cancelTap;
-    box.onpointerleave = cancelTap;
+    box.onpointerleave = (event) => {
+      // Touch pointers leave the hit target after release. Keep the tap visible as it rebounds.
+      if (event.pointerType === "touch" && event.buttons === 0) return;
+      cancelTap(event);
+    };
   }
 
   // ---------- Tags ----------

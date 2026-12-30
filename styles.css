@@ -315,6 +315,7 @@ button, input, select {
 }
 
 .paw-art {
+  position: relative;
   display: block;
   width: min(68px, calc(100% - 8px));
   height: auto;
@@ -325,6 +326,43 @@ button, input, select {
 
 #view-log .paw-art {
   width: min(68px, calc(100% - 4px));
+}
+
+.paw-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.paw-touch-layer {
+  display: none;
+}
+
+.paw-touch-contact .paw-base {
+  transform: var(--paw-touch-transform);
+  transform-origin: var(--paw-touch-origin);
+}
+
+@supports ((-webkit-mask-image: radial-gradient(#000, transparent)) or (mask-image: radial-gradient(#000, transparent))) {
+  .paw-touch-contact .paw-base {
+    transform: none;
+    -webkit-mask-image: radial-gradient(var(--paw-touch-area), transparent 48%, #000 98%);
+    mask-image: radial-gradient(var(--paw-touch-area), transparent 48%, #000 98%);
+  }
+
+  .paw-touch-contact .paw-touch-layer {
+    position: absolute;
+    inset: 0;
+    display: block;
+    -webkit-mask-image: radial-gradient(var(--paw-touch-area), #000 48%, transparent 98%);
+    mask-image: radial-gradient(var(--paw-touch-area), #000 48%, transparent 98%);
+  }
+
+  .paw-touch-contact .paw-touch-layer svg {
+    transform: var(--paw-touch-transform);
+    transform-origin: var(--paw-touch-origin);
+  }
 }
 
 .paw-btn.paw-contact .paw-surface {

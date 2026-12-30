@@ -41,6 +41,27 @@ const PawMotion = (() => {
     map.setAttribute("href", canvas.toDataURL());
   }
 
+  function paintTouch(current) {
+    const { art, x, y, radiusX, radiusY, dragX, dragY, strength } = current;
+    const origin = `${x * 100}% ${y * 100}%`;
+    const area = `ellipse ${radiusX * 100}% ${radiusY * 100}% at ${origin}`;
+    const shiftX = dragX * strength * 100;
+    const shiftY = (dragY + 0.017) * strength * 100;
+    const stretch = 1 + 0.31 * strength;
+    const squash = 1 - 0.42 * strength;
+    art.style.setProperty("--paw-touch-area", area);
+    art.style.setProperty("--paw-touch-origin", origin);
+    art.style.setProperty("--paw-touch-transform", `translate(${shiftX}%, ${shiftY}%) scale(${stretch}, ${squash})`);
+    current.button.classList.add("paw-touch-contact");
+  }
+
+  function clearContact() {
+    if (!contact) return;
+    clearTimeout(contact.releaseTimer);
+    contact.button.classList.remove("paw-contact", "paw-touch-contact");
+    contact = null;
+  }
+
   function requestFrame() {
     if (!frame) frame = requestAnimationFrame(animate);
   }
@@ -50,35 +71,42 @@ const PawMotion = (() => {
     if (!contact) return;
 
     const target = now < contact.liftAt ? contact.force : 0;
-    const elapsed = clamp(now - contact.lastFrame, 1, 40);
-    const easing = 1 - Math.exp(-elapsed / (target ? 19 : 33));
+    const elapsed = Math.max(now - contact.lastFrame, 1);
+    const frameTime = contact.isTouch ? elapsed : Math.min(elapsed, 40);
+    const easing = 1 - Math.exp(-frameTime / (target ? 19 : 33));
     contact.lastFrame = now;
-    contact.strength += (target - contact.strength) * easing;
+    contact.strength = reducedMotion.matches ? target : contact.strength + (target - contact.strength) * easing;
 
     if (!target && contact.strength < 0.025) {
-      contact.button.classList.remove("paw-contact");
-      contact = null;
+      clearContact();
       return;
     }
 
-    paintDisplacement(contact);
-    contact.button.classList.add("paw-contact");
+    if (contact.isTouch) {
+      paintTouch(contact);
+    } else {
+      paintDisplacement(contact);
+      contact.button.classList.add("paw-contact");
+    }
     if (contact.liftAt !== Infinity || Math.abs(target - contact.strength) > 0.015) requestFrame();
   }
 
   function touch(button, event, pressed) {
-    if (!pixels || reducedMotion.matches) return;
-    const bounds = button.querySelector(".paw-art").getBoundingClientRect();
+    const isTouch = event.pointerType === "touch" || event.pointerType === "pen";
+    if (!isTouch && (!pixels || reducedMotion.matches)) return;
+    const art = button.querySelector(".paw-art");
+    const bounds = art.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const now = performance.now();
     const x = clamp((event.clientX - bounds.left) / bounds.width, 0, 1);
     const y = clamp((event.clientY - bounds.top) / bounds.height, 0, 1);
 
-    if (contact?.button !== button) {
-      contact?.button.classList.remove("paw-contact");
-      contact = { button, x, y, lastFrame: now - 16, strength: 0 };
+    if (contact?.button !== button || contact.isTouch !== isTouch) {
+      clearContact();
+      contact = { button, art, isTouch, x, y, lastFrame: now - 16, strength: 0 };
     }
 
+    clearTimeout(contact.releaseTimer);
     const dragFactor = pressed ? 0.38 : 0.28;
     contact.dragX = clamp((x - contact.x) * dragFactor, -0.06, 0.06);
     contact.dragY = clamp((y - contact.y) * dragFactor, -0.06, 0.06);
@@ -88,12 +116,27 @@ const PawMotion = (() => {
     contact.radiusY = clamp(Math.max(14, event.height * 0.75 + 6) / bounds.height, 0.19, 0.48);
     contact.force = pressed ? 0.62 + 0.45 * event.pressure : 0.34;
     contact.liftAt = pressed ? Infinity : now + 72;
+    if (isTouch) {
+      // Very brief taps must also produce a frame on touch browsers.
+      contact.strength = Math.max(contact.strength, 0.5);
+      paintTouch(contact);
+    }
     requestFrame();
   }
 
   function release(grid, linger = 0) {
     if (!contact || !grid.contains(contact.button)) return;
-    contact.liftAt = Math.min(contact.liftAt, performance.now() + linger);
+    const hold = contact.isTouch && linger ? Math.max(linger, 95) : linger;
+    const now = performance.now();
+    contact.liftAt = Math.min(contact.liftAt, now + hold);
+    if (contact.isTouch) {
+      // Keep the resting appearance even if the browser throttles animation frames.
+      const released = contact;
+      clearTimeout(released.releaseTimer);
+      released.releaseTimer = setTimeout(() => {
+        if (contact === released) clearContact();
+      }, Math.max(0, released.liftAt - now) + 140);
+    }
     requestFrame();
   }
 
