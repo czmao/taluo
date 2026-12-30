@@ -83,33 +83,3 @@ const TAROT_CARDS = {
   "pentacles-queen": { arcana: "minor", suit: "pentacles", rank: "queen", name: "星币王后", english: "Queen of Pentacles" },
   "pentacles-king": { arcana: "minor", suit: "pentacles", rank: "king", name: "星币国王", english: "King of Pentacles" },
 };
-
-// Only cards with finished illustrations enter the draw pile.
-const TAROT_PLAYABLE_IDS = [
-  "fool",
-  "magician",
-  "high-priestess",
-  "empress",
-  "emperor",
-  "hierophant",
-  "lovers",
-  "chariot",
-  "strength",
-  "hermit",
-  "wheel-of-fortune",
-  "justice",
-  "hanged-man",
-  "death",
-  "temperance",
-  "devil",
-  "tower",
-  "star",
-  "moon",
-  "sun",
-  "judgement",
-  "world",
-  "wands-eight",
-  "cups-queen",
-  "swords-three",
-  "pentacles-eight",
-];

@@ -1,6 +1,6 @@
 const Tarot = (() => {
   const artworkPath = "assets/tarot/";
-  const cards = TAROT_PLAYABLE_IDS.map(id => ({ id, ...TAROT_CARDS[id], ...TAROT_MEANINGS[id] }));
+  const cards = Object.entries(TAROT_CARDS).map(([id, card]) => ({ id, ...card, ...TAROT_MEANINGS[id] }));
   const upperPileCount = 7;
   const lowerPileCount = 4;
   const pileCount = upperPileCount + lowerPileCount;
