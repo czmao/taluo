@@ -227,6 +227,30 @@ button, input, select {
   border-color: var(--card-border);
 }
 
+#view-log .score-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(5px, 2vw, 12px);
+}
+
+.score-type {
+  display: grid;
+  place-items: center;
+  width: clamp(27px, 9vw, 42px);
+  aspect-ratio: 1;
+  border: 1px solid var(--card-border);
+  border-radius: clamp(9px, 3vw, 14px);
+  background: linear-gradient(145deg, var(--surface), var(--accent-soft) 62%);
+  box-shadow: inset 0 1px 0 #fff9, 0 2px 4px #76531d0c;
+}
+
+.score-type .ic {
+  width: 78%;
+  height: auto;
+  stroke-width: 1.85;
+}
+
 .score-top {
   margin-bottom: 5px;
 }
@@ -247,19 +271,11 @@ button, input, select {
   background: var(--accent-soft);
 }
 
-.score-name .score-glyph {
-  padding: 4px;
-  stroke-width: 1.65;
-}
-
-#view-log .score-top {
-  margin-bottom: 3px;
-}
-
 .score-glyph.ic-energy { --glyph-fill: #ffd789; }
 .score-glyph.ic-mood { --glyph-fill: #cee2fc; }
 .score-glyph.ic-body { --glyph-fill: #bde7d1; }
 .score-glyph-fill { fill: var(--glyph-fill); }
+.score-glyph-detail { opacity: .55; }
 
 .num-grid {
   display: grid;
@@ -297,6 +313,10 @@ button, input, select {
   pointer-events: none;
   filter: drop-shadow(0 2px 2px #67481f22);
   transition: transform 0.16s ease;
+}
+
+#view-log .paw-art {
+  width: min(68px, calc(100% - 4px));
 }
 
 .paw-btn.paw-contact .paw-surface {
