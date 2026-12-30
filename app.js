@@ -1,18 +1,11 @@
 (() => {
   const STORAGE_KEY = "mindbody_log_entries_v1";
-  const TAGS_KEY = "mindbody_log_tags_v1";
-  const DEFAULT_TAGS = ["睡眠", "饮食", "工作", "运动", "人际", "不适", "咖啡", "休息"];
+  const TAGS_KEY = "mindbody_log_tags_v2";
+  const DEFAULT_TAGS = ["工作", "休息", "出行"];
   const TAG_EMOJI = {
-    睡眠: "😴",
-    饮食: "🍜",
     工作: "💼",
-    运动: "🏃",
-    人际: "👥",
-    不适: "🤕",
-    身体不适: "🤕",
-    咖啡: "☕",
-    咖啡因: "☕",
     休息: "🛋️",
+    出行: "🚗",
   };
 
   let entries = loadJSON(STORAGE_KEY, []);
