@@ -319,7 +319,6 @@ button, input, select {
   height: auto;
   pointer-events: none;
   filter: drop-shadow(0 2px 2px #67481f22);
-  transition: transform 0.16s ease;
 }
 
 #view-log .paw-art {
@@ -331,6 +330,24 @@ button, input, select {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+
+.paw-open,
+.paw-grip {
+  transition: opacity 0.09s ease-out;
+}
+
+.paw-open {
+  opacity: var(--paw-open-opacity, 1);
+}
+
+.paw-grip {
+  opacity: var(--paw-grip-opacity, 0);
+}
+
+.paw-btn:is(.paw-gripping, [aria-checked="true"]) {
+  --paw-open-opacity: 0;
+  --paw-grip-opacity: 1;
 }
 
 .paw-touch-layer {
@@ -365,10 +382,6 @@ button, input, select {
 
 .paw-btn.paw-contact .paw-surface {
   filter: url(#paw-contact);
-}
-
-.paw-btn[aria-checked="true"] .paw-art {
-  transform: scale(1.045);
 }
 
 @media (hover: hover) {
@@ -1169,7 +1182,7 @@ button, input, select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .paw-btn, .paw-art, .tag-chip, .btn-save { transition: none; }
+  .paw-btn, .paw-open, .paw-grip, .tag-chip, .btn-save { transition: none; }
 }
 
 @media print {

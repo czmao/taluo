@@ -226,13 +226,24 @@
   // ---------- Cat Paw Score Picker ----------
   function pawArt(pickerId, score) {
     const surfaceId = `${pickerId}-paw-${score}`;
+    const coloredPaw = (photo, mask) => `
+      <use href="#${photo}" />
+      <g mask="url(#${mask})">
+        <use href="#${photo}" filter="url(#paw-tone-${score})" />
+      </g>`;
     return `
       <span class="paw-art" aria-hidden="true">
         <svg class="paw-base" viewBox="0 0 1312 1199">
           <g id="${surfaceId}" class="paw-surface">
-            <use href="#paw-photo" />
-            <g mask="url(#paw-pad-mask)">
-              <use href="#paw-photo" filter="url(#paw-tone-${score})" />
+            <g class="paw-open">${coloredPaw("paw-photo", "paw-pad-mask")}</g>
+            <g class="paw-grip">
+              <use href="#paw-photo" mask="url(#paw-heel-mask)" />
+              <g mask="url(#paw-toes-mask)">
+                <g transform="translate(33 18) scale(.95 1)">
+                  ${coloredPaw("paw-grip-photo", "paw-grip-pad-mask")}
+                  <use href="#paw-grip-tips" />
+                </g>
+              </g>
             </g>
           </g>
         </svg>
@@ -262,6 +273,11 @@
         Math.hypot(event.clientX - pendingTap.x, event.clientY - pendingTap.y) <= 8;
     }
 
+    function clearPendingTap() {
+      pendingTap?.button.classList.remove("paw-gripping");
+      pendingTap = null;
+    }
+
     for (let i = 1; i <= 5; i++) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -280,7 +296,9 @@
     box.onpointerdown = (event) => {
       const button = event.target.closest(".paw-btn");
       if (!button || !event.isPrimary || event.button !== 0) return;
+      clearPendingTap();
       pendingTap = { button, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+      button.classList.add("paw-gripping");
       if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
       PawMotion.touch(button, event, true);
     };
@@ -291,7 +309,7 @@
       if (!pressed && event.pointerType !== "mouse") return;
       const button = event.target.closest(".paw-btn");
       if (pendingTap?.pointerId === event.pointerId && !matchesTap(event, button)) {
-        pendingTap = null;
+        clearPendingTap();
       }
       const art = button?.querySelector(".paw-art").getBoundingClientRect();
       if (!art || event.clientX < art.left || event.clientX > art.right ||
@@ -306,12 +324,12 @@
       if (!event.isPrimary || event.button !== 0) return;
       const button = event.target.closest(".paw-btn");
       if (matchesTap(event, button)) selectPaw(button);
-      pendingTap = null;
+      clearPendingTap();
       PawMotion.release(box, 45);
     };
     function cancelTap(event) {
       if (!event.isPrimary) return;
-      pendingTap = null;
+      clearPendingTap();
       PawMotion.release(box);
     }
     box.onpointercancel = cancelTap;
