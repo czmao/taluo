@@ -446,9 +446,9 @@
     box.innerHTML = `
       <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="报告曲线">
         ${grid}
-        ${makeSeries("energy", "#d97706", "精力")}
-        ${makeSeries("mood", "#4f46e5", "情绪")}
-        ${makeSeries("body", "#0d9488", "身体")}
+        ${makeSeries("energy", "#ffb04a", "精力")}
+        ${makeSeries("mood", "#9d8df9", "情绪")}
+        ${makeSeries("body", "#4fc7ae", "身体")}
         ${xLabels}
       </svg>
     `;
@@ -493,17 +493,17 @@
             <div class="triple-bars">
               <div class="mini-bar-row">
                 <i class="dot dot-energy"></i>
-                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(e)};background:#d97706"></div></div>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(e)};background:#ffb04a"></div></div>
                 <span>${e.toFixed(1)}</span>
               </div>
               <div class="mini-bar-row">
                 <i class="dot dot-mood"></i>
-                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(m)};background:#4f46e5"></div></div>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(m)};background:#9d8df9"></div></div>
                 <span>${m.toFixed(1)}</span>
               </div>
               <div class="mini-bar-row">
                 <i class="dot dot-body"></i>
-                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(b)};background:#0d9488"></div></div>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(b)};background:#4fc7ae"></div></div>
                 <span>${b.toFixed(1)}</span>
               </div>
             </div>

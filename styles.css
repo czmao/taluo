@@ -1,22 +1,22 @@
 :root {
-  --bg: #f6f6f3;
+  --bg: #fffaf5;
   --surface: #ffffff;
-  --surface-muted: #efefea;
-  --border: #e5e5de;
-  --text: #1c221f;
-  --text-muted: #6f7872;
-  --primary: #2f6f62;
-  --primary-soft: #e6f0ed;
-  --energy: #d97706;
-  --energy-soft: #fef3c7;
-  --mood: #4f46e5;
-  --mood-soft: #e0e7ff;
-  --body: #0d9488;
-  --body-soft: #ccfbf1;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
-  --radius: 16px;
-  --radius-sm: 12px;
+  --surface-muted: #fdf0f2;
+  --border: #f1e3de;
+  --text: #463335;
+  --text-muted: #9a8386;
+  --primary: #ff7e96;
+  --primary-soft: #ffe8ed;
+  --energy: #ffb04a;
+  --energy-soft: #fff3df;
+  --mood: #9d8df9;
+  --mood-soft: #f0edff;
+  --body: #4fc7ae;
+  --body-soft: #e3faf4;
+  --danger: #e25865;
+  --danger-soft: #ffe6e9;
+  --radius: 18px;
+  --radius-sm: 14px;
   --nav-h: 64px;
 }
 
@@ -230,8 +230,8 @@ button, input, select, textarea {
 
 .paw-svg ellipse,
 .paw-svg path {
-  fill: #f7f4f0;
-  stroke: #d9d4cb;
+  fill: #fff1f3;
+  stroke: #f3cdd5;
   stroke-width: 3.2;
   transition: fill 0.15s ease, stroke 0.15s ease;
 }
@@ -239,7 +239,7 @@ button, input, select, textarea {
 .paw-svg .paw-num {
   font-size: 32px;
   font-weight: 800;
-  fill: var(--text-muted);
+  fill: #b4858d;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   pointer-events: none;
   user-select: none;
@@ -671,7 +671,7 @@ button, input, select, textarea {
   bottom: 0;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 250, 245, 0.94);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
   display: grid;
