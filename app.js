@@ -140,13 +140,13 @@
   // ---------- 1-10 Cat Paw Score Picker ----------
   function pawSVG(num) {
     return `
-      <svg class="paw-svg" viewBox="0 0 40 44" aria-hidden="true">
-        <ellipse cx="7.8" cy="15.2" rx="4" ry="5.2" transform="rotate(-24 7.8 15.2)" />
-        <ellipse cx="15.4" cy="9.2" rx="4.2" ry="5.6" transform="rotate(-9 15.4 9.2)" />
-        <ellipse cx="24.6" cy="9.2" rx="4.2" ry="5.6" transform="rotate(9 24.6 9.2)" />
-        <ellipse cx="32.2" cy="15.2" rx="4" ry="5.2" transform="rotate(24 32.2 15.2)" />
-        <path d="M20 17.5c-4.6 0-7.6 3.5-9.8 6.8-2.2 3.4-4 6.2-3.4 9.8.7 4 4.1 6.4 7.9 6.4 2.1 0 3.7-.9 5.3-.9s3.2.9 5.3.9c3.8 0 7.2-2.4 7.9-6.4.6-3.6-1.2-6.4-3.4-9.8-2.2-3.3-5.2-6.8-9.8-6.8z" />
-        <text x="20" y="32.8" text-anchor="middle" dominant-baseline="middle" class="paw-num">${num}</text>
+      <svg class="paw-svg" viewBox="0 0 100 104" aria-hidden="true">
+        <ellipse cx="16" cy="40" rx="9.5" ry="13.5" transform="rotate(-26 16 40)" />
+        <ellipse cx="37" cy="21" rx="9.5" ry="14.5" transform="rotate(-9 37 21)" />
+        <ellipse cx="63" cy="21" rx="9.5" ry="14.5" transform="rotate(9 63 21)" />
+        <ellipse cx="84" cy="40" rx="9.5" ry="13.5" transform="rotate(26 84 40)" />
+        <path d="M50 43 C39 43 32 54 24 66 C17 75 19 88 29 93 C37 97 44 92 50 92 C56 92 63 97 71 93 C81 88 83 75 76 66 C68 54 61 43 50 43 Z" />
+        <text x="50" y="74" text-anchor="middle" dominant-baseline="middle" class="paw-num">${num}</text>
       </svg>
     `;
   }
