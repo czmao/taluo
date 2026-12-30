@@ -7,7 +7,7 @@
     休息: "🛋️",
     出行: "🚗",
     生病: "🤒",
-    例假: "🩸",
+    例假: "🍑",
   };
 
   let entries = loadJSON(STORAGE_KEY, []);
@@ -100,6 +100,10 @@
   function tagLabel(tag) {
     const emoji = TAG_EMOJI[tag];
     return emoji ? `${emoji} ${tag}` : tag;
+  }
+
+  function tagIconOnly(tag) {
+    return TAG_EMOJI[tag] || tag;
   }
 
   function avg(list, key) {
@@ -218,8 +222,12 @@
     allTags.forEach((tag) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "tag-chip" + (selectedSet.has(tag) ? " selected" : "");
-      btn.textContent = tagLabel(tag);
+      const isIcon = Boolean(TAG_EMOJI[tag]);
+      btn.className =
+        "tag-chip" + (isIcon ? " tag-icon" : "") + (selectedSet.has(tag) ? " selected" : "");
+      btn.textContent = tagIconOnly(tag);
+      btn.setAttribute("aria-label", tag);
+      btn.setAttribute("title", tag);
       btn.addEventListener("click", () => {
         if (selectedSet.has(tag)) selectedSet.delete(tag);
         else selectedSet.add(tag);
@@ -300,7 +308,7 @@
         btn.type = "button";
         btn.className = "history-item";
         const tagsHTML = (entry.tags || [])
-          .map((t) => `<span class="h-badge">${escapeHTML(tagLabel(t))}</span>`)
+          .map((t) => `<span class="h-badge" title="${escapeHTML(t)}">${escapeHTML(tagIconOnly(t))}</span>`)
           .join("");
         btn.innerHTML = `
           <div class="h-left">

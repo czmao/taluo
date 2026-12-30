@@ -297,7 +297,8 @@ button, input, select, textarea {
 .tag-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .tag-chip {
@@ -305,15 +306,29 @@ button, input, select, textarea {
   background: var(--surface);
   color: var(--text);
   border-radius: 999px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   font-size: 13px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 3px;
   cursor: pointer;
   box-shadow: 0 1px 2px rgba(45, 40, 39, 0.04);
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.tag-chip:active {
+  transform: scale(0.93);
+}
+
+.tag-chip.tag-icon {
+  flex: 1 1 0;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 21px;
+  line-height: 1;
 }
 
 .tag-chip.selected {
@@ -324,7 +339,10 @@ button, input, select, textarea {
 }
 
 .tag-chip.tag-add {
-  padding: 8px 11px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
   color: var(--text-muted);
   border-style: dashed;
 }
