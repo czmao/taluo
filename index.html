@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#fff7dd" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -12,16 +12,58 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <svg class="paw-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <image id="paw-photo" href="assets/cat-paw.webp" width="1312" height="1199" />
+      <filter id="paw-tone-1" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".1106 .3719 .0375 0 .148  .1106 .3719 .0375 0 -.016  .1106 .3719 .0375 0 -.052  0 0 0 1 0" />
+      </filter>
+      <filter id="paw-tone-2" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".1106 .3719 .0375 0 .282  .1106 .3719 .0375 0 .097  .1106 .3719 .0375 0 .070  0 0 0 1 0" />
+      </filter>
+      <filter id="paw-tone-3" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".1106 .3719 .0375 0 .423  .1106 .3719 .0375 0 .203  .1106 .3719 .0375 0 .137  0 0 0 1 0" />
+      </filter>
+      <filter id="paw-tone-4" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".1106 .3719 .0375 0 .521  .1106 .3719 .0375 0 .282  .1106 .3719 .0375 0 .258  0 0 0 1 0" />
+      </filter>
+      <filter id="paw-tone-5" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".1106 .3719 .0375 0 .591  .1106 .3719 .0375 0 .376  .1106 .3719 .0375 0 .356  0 0 0 1 0" />
+      </filter>
+      <filter id="paw-pad-feather">
+        <feGaussianBlur stdDeviation="13" />
+      </filter>
+      <mask id="paw-pad-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1312" height="1199">
+        <path fill="white" filter="url(#paw-pad-feather)" d="
+          M187 521C207 473 256 460 300 490 346 521 374 577 366 625 358 668 325 688 279 682 232 677 200 646 187 603 179 575 178 545 187 521Z
+          M415 301C435 257 475 234 517 248 569 265 594 306 605 372 617 434 588 474 538 484 486 488 430 461 410 413 396 380 399 336 415 301Z
+          M735 304C763 257 799 241 843 257 887 273 911 318 910 369 909 421 874 456 828 472 778 488 735 469 716 432 700 397 713 341 735 304Z
+          M945 540C970 495 1011 472 1054 481 1095 491 1119 530 1118 571 1117 611 1091 652 1050 671 1007 689 963 682 938 650 914 618 924 576 945 540Z
+          M548 627C580 594 625 588 666 598 718 608 752 647 786 681 829 726 867 756 885 807 902 856 884 901 849 917 806 936 756 908 722 888 691 869 661 857 628 865 588 870 561 901 525 914 477 932 431 912 408 880 387 849 398 810 418 774 441 737 487 714 512 678 526 657 533 643 548 627Z" />
+      </mask>
+      <filter id="paw-contact" filterUnits="userSpaceOnUse" x="0" y="0" width="1312" height="1199" color-interpolation-filters="sRGB">
+        <feFlood flood-color="#808080" result="neutral" />
+        <feImage id="paw-contact-map" x="0" y="0" width="1312" height="1199" preserveAspectRatio="none" result="contact" />
+        <feMerge result="displacement">
+          <feMergeNode in="neutral" />
+          <feMergeNode in="contact" />
+        </feMerge>
+        <feDisplacementMap in="SourceGraphic" in2="displacement" scale="350" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
   <div class="app-shell">
     <!-- ========== 主页面：只负责快速记 ========== -->
     <section id="view-log" class="view active" aria-label="记录">
       <header class="top-bar">
-        <button id="btn-time-pill" class="time-pill" type="button" aria-label="修改时间">
-          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span id="log-time-label">--:--</span>
-        </button>
-        <input id="input-time" class="time-native" type="datetime-local" aria-label="发生时间" />
-        <button id="btn-reset-time" class="icon-circle" type="button" title="当前时间" aria-label="重置为当前时间">
+        <div class="top-actions">
+          <button id="btn-time-pill" class="time-pill" type="button" aria-label="修改时间">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="log-time-label">--:--</span>
+          </button>
+          <input id="input-time" class="time-native" type="datetime-local" aria-label="发生时间" />
+        </div>
+        <button id="btn-reset-time" class="icon-circle" type="button" title="重置为当前时间" aria-label="重置为当前时间">
           <svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
       </header>
@@ -33,7 +75,6 @@
               <svg class="ic ic-energy" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
               精力
             </span>
-            <strong id="out-energy" class="score-num c-energy">3</strong>
           </div>
           <div id="picker-energy" class="num-grid" role="radiogroup" aria-label="精力评分"></div>
         </div>
@@ -44,7 +85,6 @@
               <svg class="ic ic-mood" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 10h.01M15 10h.01"/></svg>
               情绪
             </span>
-            <strong id="out-mood" class="score-num c-mood">3</strong>
           </div>
           <div id="picker-mood" class="num-grid" role="radiogroup" aria-label="情绪评分"></div>
         </div>
@@ -55,7 +95,6 @@
               <svg class="ic ic-body" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
               身体
             </span>
-            <strong id="out-body" class="score-num c-body">3</strong>
           </div>
           <div id="picker-body" class="num-grid" role="radiogroup" aria-label="身体评分"></div>
         </div>
@@ -64,7 +103,7 @@
 
         <div class="note-row">
           <svg class="ic note-ic" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg>
-          <input id="input-event" type="text" placeholder="事件（可不填）" enterkeyhint="done" />
+          <input id="input-event" type="text" aria-label="事件" enterkeyhint="done" />
         </div>
 
         <button class="btn-save" type="submit">
@@ -80,7 +119,7 @@
         <button id="btn-toggle-search" class="icon-circle" type="button" aria-label="筛选">
           <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </button>
-        <button id="btn-open-export-h" class="icon-circle" type="button" aria-label="导出与备份">
+        <button id="btn-open-backup-h" class="icon-circle" type="button" aria-label="GitHub 备份">
           <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
         </button>
       </header>
@@ -114,44 +153,41 @@
           <input id="edit-time" type="datetime-local" required />
         </div>
 
-        <div class="score-card">
+        <div class="score-card" data-dim="energy">
           <div class="score-top">
             <span class="score-name">
               <svg class="ic ic-energy" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
               精力
             </span>
-            <strong id="edit-out-energy" class="score-num c-energy">3</strong>
           </div>
-          <div id="edit-picker-energy" class="num-grid"></div>
+          <div id="edit-picker-energy" class="num-grid" role="radiogroup" aria-label="精力评分"></div>
         </div>
 
-        <div class="score-card">
+        <div class="score-card" data-dim="mood">
           <div class="score-top">
             <span class="score-name">
               <svg class="ic ic-mood" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 10h.01M15 10h.01"/></svg>
               情绪
             </span>
-            <strong id="edit-out-mood" class="score-num c-mood">3</strong>
           </div>
-          <div id="edit-picker-mood" class="num-grid"></div>
+          <div id="edit-picker-mood" class="num-grid" role="radiogroup" aria-label="情绪评分"></div>
         </div>
 
-        <div class="score-card">
+        <div class="score-card" data-dim="body">
           <div class="score-top">
             <span class="score-name">
               <svg class="ic ic-body" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
               身体
             </span>
-            <strong id="edit-out-body" class="score-num c-body">3</strong>
           </div>
-          <div id="edit-picker-body" class="num-grid"></div>
+          <div id="edit-picker-body" class="num-grid" role="radiogroup" aria-label="身体评分"></div>
         </div>
 
         <div id="edit-tags" class="tag-grid"></div>
 
         <div class="note-row">
           <svg class="ic note-ic" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg>
-          <input id="edit-event" type="text" placeholder="事件（可不填）" />
+          <input id="edit-event" type="text" aria-label="事件" />
         </div>
 
         <button class="btn-save" type="submit">
@@ -183,7 +219,7 @@
           <button id="btn-print-report" class="icon-circle" type="button" aria-label="打印/存PDF">
             <svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
           </button>
-          <button id="btn-open-export-c" class="icon-circle" type="button" aria-label="导出与备份">
+          <button id="btn-open-backup-c" class="icon-circle" type="button" aria-label="GitHub 备份">
             <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
           </button>
         </div>
@@ -225,17 +261,23 @@
 
     <!-- ========== 底部导航栏（手机单手友好） ========== -->
     <nav id="bottom-nav" class="bottom-nav no-print" role="tablist" aria-label="主导航">
-      <button class="nav-btn active" data-view="log" type="button" role="tab" aria-selected="true">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        <span>记</span>
+      <button class="nav-btn active" data-view="log" type="button" role="tab" aria-label="记录" aria-selected="true">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="nav-icon-fill" d="m5 15.5-.8 4.3 4.3-.8L19 8.5a2.5 2.5 0 0 0-3.5-3.5Z" />
+          <path d="m13.5 7 3.5 3.5" />
+        </svg>
       </button>
-      <button class="nav-btn" data-view="history" type="button" role="tab" aria-selected="false">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-        <span>历史</span>
+      <button class="nav-btn" data-view="history" type="button" role="tab" aria-label="历史" aria-selected="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <rect class="nav-icon-fill" x="6" y="3.5" width="13" height="17" rx="3" />
+          <path d="M4 8h4m-4 8h4m3-6h4m-4 4h3" />
+        </svg>
       </button>
-      <button class="nav-btn" data-view="chart" type="button" role="tab" aria-selected="false">
-        <svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 9-9"/><path d="M16 7h5v5"/></svg>
-        <span>曲线</span>
+      <button class="nav-btn" data-view="chart" type="button" role="tab" aria-label="曲线" aria-selected="false">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="nav-icon-fill" d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7l-7 7-4-3Z" />
+          <circle class="nav-chart-point" cx="20" cy="7" r="2" />
+        </svg>
       </button>
     </nav>
   </div>
@@ -253,42 +295,46 @@
     </div>
   </div>
 
-  <!-- 导出 / AI 弹窗 -->
-  <div id="export-modal" class="modal-backdrop" hidden>
-    <div class="modal" role="dialog" aria-modal="true">
+  <!-- GitHub 备份 -->
+  <div id="backup-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
       <div class="modal-head">
-        <h3>备份 / AI</h3>
-        <button id="btn-close-export" class="icon-circle" type="button" aria-label="关闭">
+        <h3 id="backup-title">GitHub 备份</h3>
+        <button id="btn-close-backup" class="icon-circle" type="button" aria-label="关闭">
           <svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
 
-      <div class="export-btns">
-        <button id="btn-export-json" class="btn-soft" type="button">JSON</button>
-        <button id="btn-export-csv" class="btn-soft" type="button">CSV</button>
-        <label class="btn-soft file-label">
-          导入
-          <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+      <div class="git-backup">
+        <p class="git-backup-location">
+          <span id="git-backup-target"></span>
+          <code id="git-backup-path"></code>
+        </p>
+        <label class="backup-field">
+          <span>备份密码</span>
+          <input id="git-backup-password" type="password" autocomplete="off" placeholder="首次至少 16 个字符" aria-describedby="git-backup-help" />
         </label>
-        <button id="btn-clear-all" class="btn-danger-soft" type="button">清空</button>
-      </div>
-
-      <div class="ai-box">
-        <div class="ai-head">
-          <span>AI 摘要</span>
-          <label class="switch-label">
-            <input id="toggle-hide-event" type="checkbox" checked />
-            <span>隐藏事件</span>
-          </label>
+        <div class="backup-field">
+          <div class="backup-field-title">
+            <label for="git-backup-token">GitHub 令牌</label>
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">创建令牌</a>
+          </div>
+          <input id="git-backup-token" type="password" autocomplete="off" spellcheck="false" placeholder="上传备份时填写" />
         </div>
-        <textarea id="ai-export-preview" rows="7" readonly></textarea>
-        <button id="btn-copy-ai" class="btn-save btn-sm-full" type="button">复制</button>
+        <p id="git-backup-help" class="git-backup-help">日志加密后上传。读取时用同一密码，备份会合并到本地。</p>
+        <div class="modal-btns">
+          <button id="btn-git-backup" class="btn-primary-sm" type="button">备份到 GitHub</button>
+          <button id="btn-git-restore" class="btn-soft" type="button">读取备份</button>
+        </div>
+        <p id="git-backup-status" class="git-backup-status" role="status"></p>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast" aria-live="polite" hidden></div>
 
+  <script src="backup.js"></script>
+  <script src="paw-motion.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

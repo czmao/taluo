@@ -1,6 +1,7 @@
 (() => {
-  const STORAGE_KEY = "mindbody_log_entries_v1";
-  const TAGS_KEY = "mindbody_log_tags_v3";
+  const JOURNAL_KEY = "mindbody_journal_v1";
+  const LEGACY_ENTRIES_KEY = "mindbody_log_entries_v1";
+  const LEGACY_TAGS_KEY = "mindbody_log_tags_v3";
   const DEFAULT_TAGS = ["工作", "休息", "出行", "生病", "例假"];
   const TAG_EMOJI = {
     工作: "💼",
@@ -9,9 +10,25 @@
     生病: "🤒",
     例假: "🍑",
   };
+  const TAG_ICONS = new Map([
+    ["工作", ["work", `
+      <rect class="tag-art-fill" x="3.5" y="8.5" width="17" height="11" rx="3" />
+      <path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4 13h16m-8 0v2" />`]],
+    ["休息", ["rest", `
+      <path class="tag-art-fill" d="M6 12V9a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M5 12a2 2 0 0 1 2 2h10a2 2 0 1 1 4 0v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 1 2-2Z" />
+      <path d="M6 18v1.5m12-1.5v1.5" />`]],
+    ["出行", ["travel", `
+      <path class="tag-art-fill" d="m6 11 1.5-4a2 2 0 0 1 2-1.5h5a2 2 0 0 1 2 1.5l1.5 4m-12 0h12a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a2 2 0 0 1 2-2Z" />
+      <path d="M6.5 17v1.5m11-1.5v1.5m-10-4.5h1m7 0h1" />`]],
+    ["生病", ["sick", `
+      <path class="tag-art-fill" d="M10 13.5V6a2 2 0 1 1 4 0v7.5a4 4 0 1 1-4 0Z" />
+      <path d="M12 11v5m4-7h2m-2 3h2" />`]],
+    ["例假", ["period", `
+      <path class="tag-art-fill" d="M12 10c-3-4-8-2-8 3 0 4 4.6 6.5 8 8 3.4-1.5 8-4 8-8 0-5-5-7-8-3Z" />
+      <path d="M12 10c-.4-3 1-5.5 4.7-6 .2 2.6-1.6 4.4-4.7 4.5m0 3.8c-1 1.3-1.1 2.8-.5 4.2" />`]],
+  ]);
 
-  let entries = loadJSON(STORAGE_KEY, []);
-  let allTags = loadJSON(TAGS_KEY, DEFAULT_TAGS);
+  let { entries, tags: allTags, deleted } = readJournal();
   let selectedLogTags = new Set();
   let selectedEditTags = new Set();
 
@@ -35,13 +52,78 @@
     }
   }
 
-  function saveEntries() {
-    entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  function readJournal() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(JOURNAL_KEY));
+      if (stored?.version === 1 && Array.isArray(stored.entries) &&
+          Array.isArray(stored.tags) && Array.isArray(stored.deleted)) return stored;
+    } catch {
+      // Fall back to the original storage keys.
+    }
+    return {
+      version: 1,
+      entries: loadJSON(LEGACY_ENTRIES_KEY, []),
+      tags: loadJSON(LEGACY_TAGS_KEY, [...DEFAULT_TAGS]),
+      deleted: [],
+    };
   }
 
-  function saveTags() {
-    localStorage.setItem(TAGS_KEY, JSON.stringify(allTags));
+  function storeJournal(journal = { version: 1, entries, tags: allTags, deleted }) {
+    const sorted = [...journal.entries].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    localStorage.setItem(JOURNAL_KEY, JSON.stringify({ ...journal, entries: sorted }));
+    entries = sorted;
+    allTags = journal.tags;
+    deleted = journal.deleted;
+  }
+
+  function recordVersion(entry) {
+    return Number.isFinite(entry.updatedAt) ? entry.updatedAt : 0;
+  }
+
+  function mergeJournal(local, remote) {
+    if (remote?.version !== 1 || !Array.isArray(remote.entries) ||
+        !Array.isArray(remote.tags) || !Array.isArray(remote.deleted) ||
+        !remote.entries.every((entry) => entry?.id && entry.timestamp &&
+          (entry.tags === undefined || Array.isArray(entry.tags))) ||
+        !remote.tags.every((tag) => typeof tag === "string") ||
+        !remote.deleted.every((entry) => entry?.id && Number.isFinite(entry.updatedAt))) {
+      throw new Error("备份数据格式无效");
+    }
+
+    const records = new Map();
+    for (const entry of [...remote.entries, ...local.entries]) {
+      const id = String(entry.id);
+      const previous = records.get(id);
+      if (!previous || recordVersion(entry) >= recordVersion(previous)) records.set(id, entry);
+    }
+
+    const removals = new Map();
+    for (const removal of [...remote.deleted, ...local.deleted]) {
+      const id = String(removal.id);
+      if (!removals.has(id) || removal.updatedAt >= removals.get(id).updatedAt) removals.set(id, removal);
+    }
+    for (const [id, removal] of removals) {
+      const entry = records.get(id);
+      if (entry && removal.updatedAt >= recordVersion(entry)) records.delete(id);
+    }
+    return {
+      version: 1,
+      entries: Array.from(records.values()),
+      tags: [...new Set([...local.tags, ...remote.tags])],
+      deleted: Array.from(removals.values()),
+    };
+  }
+
+  function deleteEntry(id) {
+    storeJournal({
+      version: 1,
+      entries: entries.filter((entry) => String(entry.id) !== id),
+      tags: allTags,
+      deleted: [
+        ...deleted.filter((entry) => String(entry.id) !== id),
+        { id, updatedAt: Date.now() },
+      ],
+    });
   }
 
   function pad(n) {
@@ -78,11 +160,6 @@
     return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} 周${weekdays[d.getDay()]}`;
   }
 
-  function formatFullTime(iso) {
-    const d = new Date(iso);
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
   function dayKey(iso) {
     const d = new Date(iso);
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -102,8 +179,11 @@
     return emoji ? `${emoji} ${tag}` : tag;
   }
 
-  function tagIconOnly(tag) {
-    return TAG_EMOJI[tag] || tag;
+  function tagIcon(tag) {
+    const icon = TAG_ICONS.get(tag);
+    if (!icon) return escapeHTML(tag);
+    const [name, drawing] = icon;
+    return `<svg class="ic tag-art tag-art-${name}" viewBox="0 0 24 24" aria-hidden="true">${drawing}</svg>`;
   }
 
   function avg(list, key) {
@@ -141,84 +221,71 @@
     window.scrollTo(0, 0);
   }
 
-  // ---------- 1-5 Watercolor Cat Paw Score Picker ----------
-  let pawUid = 0;
-  function pawSVG(num, dim) {
-    const id = `wc${++pawUid}`;
+  // ---------- Cat Paw Score Picker ----------
+  function pawArt(score) {
     return `
-      <svg class="paw-svg" viewBox="0 0 100 104" aria-hidden="true">
-        <defs>
-          <filter id="${id}-edge" x="-12%" y="-12%" width="124%" height="124%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.068" numOctaves="3" seed="${(pawUid * 7) % 97}" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
-          </filter>
-          <radialGradient id="${id}-idle" cx="50%" cy="55%" r="65%">
-            <stop offset="0%" stop-color="#f7ecea" stop-opacity="0.72" />
-            <stop offset="72%" stop-color="#f1dfdc" stop-opacity="0.88" />
-            <stop offset="100%" stop-color="#dfc2be" stop-opacity="0.95" />
-          </radialGradient>
-          <radialGradient id="${id}-energy" cx="52%" cy="58%" r="68%">
-            <stop offset="0%" stop-color="#fbd295" stop-opacity="0.86" />
-            <stop offset="68%" stop-color="#f1a14a" stop-opacity="0.9" />
-            <stop offset="100%" stop-color="#d97b24" stop-opacity="0.95" />
-          </radialGradient>
-          <radialGradient id="${id}-mood" cx="52%" cy="58%" r="68%">
-            <stop offset="0%" stop-color="#c9c2fa" stop-opacity="0.86" />
-            <stop offset="68%" stop-color="#9283e8" stop-opacity="0.9" />
-            <stop offset="100%" stop-color="#6d5dc7" stop-opacity="0.95" />
-          </radialGradient>
-          <radialGradient id="${id}-body" cx="52%" cy="58%" r="68%">
-            <stop offset="0%" stop-color="#9ce4d4" stop-opacity="0.86" />
-            <stop offset="68%" stop-color="#48b8a2" stop-opacity="0.9" />
-            <stop offset="100%" stop-color="#29947f" stop-opacity="0.95" />
-          </radialGradient>
-        </defs>
-        <g filter="url(#${id}-edge)">
-          <g class="paw-base" fill="url(#${id}-idle)">
-            <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
-            <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
-            <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
-            <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
-            <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
-          </g>
-          <g class="paw-fill" fill="url(#${id}-${dim})">
-            <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
-            <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
-            <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
-            <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
-            <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
+      <svg class="paw-art" viewBox="0 0 1312 1199" aria-hidden="true">
+        <g class="paw-surface">
+          <use href="#paw-photo" />
+          <g mask="url(#paw-pad-mask)">
+            <use href="#paw-photo" filter="url(#paw-tone-${score})" />
           </g>
         </g>
-        <text x="50" y="74" text-anchor="middle" dominant-baseline="middle" class="paw-num">${num}</text>
       </svg>
     `;
   }
 
-  function renderScorePicker(containerId, outId, dim, scoreObj) {
+  function renderScorePicker(containerId, dim, scoreObj) {
     const box = $(containerId);
-    const out = $(outId);
     box.innerHTML = "";
-    out.textContent = scoreObj[dim];
+
+    function selectPaw(button) {
+      const score = Number(button.dataset.score);
+      if (scoreObj[dim] === score) return;
+      box.querySelector('[aria-checked="true"]')?.setAttribute("aria-checked", "false");
+      button.setAttribute("aria-checked", "true");
+      scoreObj[dim] = score;
+    }
 
     for (let i = 1; i <= 5; i++) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "num-btn paw-btn" + (scoreObj[dim] === i ? ` active-${dim}` : "");
-      btn.innerHTML = pawSVG(i, dim);
+      btn.className = "paw-btn";
+      btn.dataset.score = i;
+      btn.innerHTML = pawArt(i);
       btn.setAttribute("role", "radio");
       btn.setAttribute("aria-label", `${i}分`);
       btn.setAttribute("aria-checked", String(scoreObj[dim] === i));
-      btn.addEventListener("click", () => {
-        scoreObj[dim] = i;
-        out.textContent = String(i);
-        box.querySelectorAll(".num-btn").forEach((b, idx) => {
-          const isActive = idx + 1 === i;
-          b.className = "num-btn paw-btn" + (isActive ? ` active-${dim}` : "");
-          b.setAttribute("aria-checked", String(isActive));
-        });
-      });
+      btn.addEventListener("click", () => selectPaw(btn));
       box.appendChild(btn);
     }
+
+    box.onpointerdown = (event) => {
+      const button = event.target.closest(".paw-btn");
+      if (!button || !event.isPrimary || event.button !== 0) return;
+      if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
+      selectPaw(button);
+      PawMotion.touch(button, event, true);
+    };
+
+    box.onpointermove = (event) => {
+      if (!event.isPrimary) return;
+      const pressed = (event.buttons & 1) !== 0;
+      if (!pressed && event.pointerType !== "mouse") return;
+      const button = event.target.closest(".paw-btn");
+      const art = button?.querySelector(".paw-art").getBoundingClientRect();
+      if (!art || event.clientX < art.left || event.clientX > art.right ||
+          event.clientY < art.top || event.clientY > art.bottom) {
+        PawMotion.release(box);
+        return;
+      }
+      selectPaw(button);
+      PawMotion.touch(button, event, pressed);
+    };
+
+    box.onpointerup = () => PawMotion.release(box, 45);
+    box.onpointercancel = () => PawMotion.release(box);
+    box.onpointerleave = () => PawMotion.release(box);
   }
 
   // ---------- Tags ----------
@@ -228,16 +295,18 @@
     allTags.forEach((tag) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      const isIcon = Boolean(TAG_EMOJI[tag]);
+      const isIcon = TAG_ICONS.has(tag);
       btn.className =
         "tag-chip" + (isIcon ? " tag-icon" : "") + (selectedSet.has(tag) ? " selected" : "");
-      btn.textContent = tagIconOnly(tag);
+      btn.innerHTML = tagIcon(tag);
       btn.setAttribute("aria-label", tag);
       btn.setAttribute("title", tag);
+      btn.setAttribute("aria-pressed", String(selectedSet.has(tag)));
       btn.addEventListener("click", () => {
         if (selectedSet.has(tag)) selectedSet.delete(tag);
         else selectedSet.add(tag);
         btn.classList.toggle("selected");
+        btn.setAttribute("aria-pressed", String(selectedSet.has(tag)));
       });
       box.appendChild(btn);
     });
@@ -246,8 +315,9 @@
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "tag-chip tag-add";
-      addBtn.textContent = "+";
+      addBtn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>';
       addBtn.setAttribute("aria-label", "新增标签");
+      addBtn.setAttribute("title", "新增标签");
       addBtn.addEventListener("click", () => {
         $("input-custom-tag").value = "";
         $("tag-modal").hidden = false;
@@ -314,7 +384,7 @@
         btn.type = "button";
         btn.className = "history-item";
         const tagsHTML = (entry.tags || [])
-          .map((t) => `<span class="h-badge" title="${escapeHTML(t)}">${escapeHTML(tagIconOnly(t))}</span>`)
+          .map((t) => `<span class="h-badge" title="${escapeHTML(t)}">${tagIcon(t)}</span>`)
           .join("");
         btn.innerHTML = `
           <div class="h-left">
@@ -357,9 +427,9 @@
       if (!allTags.includes(t)) allTags.push(t);
     });
 
-    renderScorePicker("edit-picker-energy", "edit-out-energy", "energy", editScores);
-    renderScorePicker("edit-picker-mood", "edit-out-mood", "mood", editScores);
-    renderScorePicker("edit-picker-body", "edit-out-body", "body", editScores);
+    renderScorePicker("edit-picker-energy", "energy", editScores);
+    renderScorePicker("edit-picker-mood", "mood", editScores);
+    renderScorePicker("edit-picker-body", "body", editScores);
     renderTags("edit-tags", selectedEditTags, false);
     showView("edit");
   }
@@ -455,8 +525,8 @@
     const grid = [1, 2, 3, 4, 5]
       .map(
         (v) => `
-        <line x1="${pL}" y1="${yFor(v)}" x2="${w - pR}" y2="${yFor(v)}" stroke="#e6e6df" stroke-dasharray="3 3" />
-        <text x="${pL - 6}" y="${yFor(v) + 4}" text-anchor="end" font-size="10.5" fill="#7c8580">${v}</text>
+        <line x1="${pL}" y1="${yFor(v)}" x2="${w - pR}" y2="${yFor(v)}" stroke="var(--border)" stroke-dasharray="3 3" />
+        <text x="${pL - 6}" y="${yFor(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--text-muted)">${v}</text>
       `
       )
       .join("");
@@ -486,16 +556,16 @@
         if (reportMode === "month") {
           if (!(i === 0 || i === slotCount - 1 || (i + 1) % 5 === 0)) return "";
         }
-        return `<text x="${xFor(i).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10.5" fill="#7c8580">${p.label}</text>`;
+        return `<text x="${xFor(i).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">${p.label}</text>`;
       })
       .join("");
 
     box.innerHTML = `
       <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="报告曲线">
         ${grid}
-        ${makeSeries("energy", "#f09a36", "精力")}
-        ${makeSeries("mood", "#7e72e8", "情绪")}
-        ${makeSeries("body", "#36b09a", "身体")}
+        ${makeSeries("energy", "var(--energy)", "精力")}
+        ${makeSeries("mood", "var(--mood)", "情绪")}
+        ${makeSeries("body", "var(--body)", "身体")}
         ${xLabels}
       </svg>
     `;
@@ -540,17 +610,17 @@
             <div class="triple-bars">
               <div class="mini-bar-row">
                 <i class="dot dot-energy"></i>
-                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(e)};background:#f09a36"></div></div>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(e)};background:var(--energy)"></div></div>
                 <span>${e.toFixed(1)}</span>
               </div>
               <div class="mini-bar-row">
                 <i class="dot dot-mood"></i>
-                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(m)};background:#7e72e8"></div></div>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(m)};background:var(--mood)"></div></div>
                 <span>${m.toFixed(1)}</span>
               </div>
               <div class="mini-bar-row">
                 <i class="dot dot-body"></i>
-                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(b)};background:#36b09a"></div></div>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct(b)};background:var(--body)"></div></div>
                 <span>${b.toFixed(1)}</span>
               </div>
             </div>
@@ -560,39 +630,39 @@
       .join("");
   }
 
-  // ---------- Export ----------
-  function buildAISummary() {
-    const hideEvent = $("toggle-hide-event").checked;
-    const head = `身心打分记录（1-5分，共${entries.length}条），请分析规律与建议：\n`;
-    if (!entries.length) return head + "（无）";
-    return (
-      head +
-      entries
-        .slice(0, 120)
-        .map((e) => {
-          const t = (e.tags || []).join("/");
-          const ev = hideEvent || !e.event ? "" : ` | ${e.event.replace(/\s+/g, " ")}`;
-          return `[${formatFullTime(e.timestamp)}] 精${e.energy} 情${e.mood} 身${e.body}${t ? ` | ${t}` : ""}${ev}`;
-        })
-        .join("\n")
-    );
-  }
+  // ---------- GitHub Backup ----------
+  async function runGitBackup(operation) {
+    const status = $("git-backup-status");
+    const saveButton = $("btn-git-backup");
+    const restoreButton = $("btn-git-restore");
+    const password = $("git-backup-password").value;
+    const token = $("git-backup-token").value.trim();
+    saveButton.disabled = true;
+    restoreButton.disabled = true;
+    status.textContent = operation === "save" ? "正在加密备份…" : "正在读取备份…";
 
-  function downloadFile(content, filename, mime) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  function openExport() {
-    $("ai-export-preview").value = buildAISummary();
-    $("export-modal").hidden = false;
+    try {
+      if (operation === "save") {
+        const count = await GitBackup.save(password, token, (remote) => {
+          const local = readJournal();
+          return remote ? mergeJournal(local, remote) : local;
+        });
+        status.textContent = `备份完成，共 ${count} 条记录`;
+      } else {
+        const remote = await GitBackup.load(password, token);
+        storeJournal(mergeJournal(readJournal(), remote));
+        renderTags("log-tags", selectedLogTags, true);
+        renderFilterTagOptions();
+        renderHistory();
+        renderInsights();
+        status.textContent = `读取完成，本地共 ${entries.length} 条记录`;
+      }
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "操作失败，请稍后重试";
+    } finally {
+      saveButton.disabled = false;
+      restoreButton.disabled = false;
+    }
   }
 
   function setLogTime(date) {
@@ -604,9 +674,9 @@
   function init() {
     setLogTime(new Date());
 
-    renderScorePicker("picker-energy", "out-energy", "energy", logScores);
-    renderScorePicker("picker-mood", "out-mood", "mood", logScores);
-    renderScorePicker("picker-body", "out-body", "body", logScores);
+    renderScorePicker("picker-energy", "energy", logScores);
+    renderScorePicker("picker-mood", "mood", logScores);
+    renderScorePicker("picker-body", "body", logScores);
     renderTags("log-tags", selectedLogTags, true);
     renderFilterTagOptions();
 
@@ -637,13 +707,14 @@
       entries.unshift({
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         timestamp: date.toISOString(),
+        updatedAt: Date.now(),
         event: $("input-event").value.trim(),
         energy: logScores.energy,
         mood: logScores.mood,
         body: logScores.body,
         tags: Array.from(selectedLogTags),
       });
-      saveEntries();
+      storeJournal();
 
       $("input-event").value = "";
       selectedLogTags.clear();
@@ -663,7 +734,7 @@
       if (!tag) return;
       if (!allTags.includes(tag)) {
         allTags.push(tag);
-        saveTags();
+        storeJournal();
         renderFilterTagOptions();
       }
       selectedLogTags.add(tag);
@@ -691,21 +762,21 @@
       entries[idx] = {
         ...entries[idx],
         timestamp: date.toISOString(),
+        updatedAt: Date.now(),
         event: $("edit-event").value.trim(),
         energy: editScores.energy,
         mood: editScores.mood,
         body: editScores.body,
         tags: Array.from(selectedEditTags),
       };
-      saveEntries();
+      storeJournal();
       showToast("已修改");
       showView("history");
     });
     $("btn-edit-delete").addEventListener("click", () => {
       const id = $("edit-id").value;
       if (!confirm("删除这条记录？")) return;
-      entries = entries.filter((item) => item.id !== id);
-      saveEntries();
+      deleteEntry(id);
       showToast("已删除");
       showView("history");
     });
@@ -723,94 +794,19 @@
     $("btn-next-period").addEventListener("click", () => stepPeriod(1));
     $("btn-print-report").addEventListener("click", () => window.print());
 
-    // Export
-    $("btn-open-export-h").addEventListener("click", openExport);
-    $("btn-open-export-c").addEventListener("click", openExport);
-    $("btn-close-export").addEventListener("click", () => ($("export-modal").hidden = true));
-    $("export-modal").addEventListener("click", (e) => {
-      if (e.target === $("export-modal")) $("export-modal").hidden = true;
-    });
-    $("toggle-hide-event").addEventListener("change", () => {
-      $("ai-export-preview").value = buildAISummary();
-    });
-    $("btn-export-json").addEventListener("click", () => {
-      const payload = { version: 1, exportedAt: new Date().toISOString(), tags: allTags, entries };
-      downloadFile(JSON.stringify(payload, null, 2), `mindbody-${dayKey(new Date().toISOString())}.json`, "application/json");
-    });
-    $("btn-export-csv").addEventListener("click", () => {
-      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const rows = [
-        ["时间", "精力", "情绪", "身体", "标签", "事件"].map(esc).join(","),
-        ...entries.map((e) =>
-          [formatFullTime(e.timestamp), e.energy, e.mood, e.body, (e.tags || []).join("/"), e.event || ""]
-            .map(esc)
-            .join(",")
-        ),
-      ];
-      downloadFile("\uFEFF" + rows.join("\r\n"), `mindbody-${dayKey(new Date().toISOString())}.csv`, "text/csv;charset=utf-8");
-    });
-    $("input-import-json").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(String(reader.result));
-          const incoming = Array.isArray(data) ? data : data.entries;
-          if (!Array.isArray(incoming)) throw new Error();
-          const ids = new Set(entries.map((item) => item.id));
-          let added = 0;
-          incoming.forEach((item) => {
-            if (!item?.timestamp) return;
-            const id = item.id || `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-            if (ids.has(id)) return;
-            entries.push({
-              id,
-              timestamp: item.timestamp,
-              event: String(item.event || ""),
-              energy: Math.min(5, Math.max(1, Number(item.energy) || 3)),
-              mood: Math.min(5, Math.max(1, Number(item.mood) || 3)),
-              body: Math.min(5, Math.max(1, Number(item.body) || 3)),
-              tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
-            });
-            added++;
-          });
-          if (Array.isArray(data.tags)) {
-            data.tags.forEach((t) => {
-              if (!allTags.includes(t)) allTags.push(t);
-            });
-            saveTags();
-            renderFilterTagOptions();
-          }
-          saveEntries();
-          renderTags("log-tags", selectedLogTags, true);
-          $("ai-export-preview").value = buildAISummary();
-          showToast(`导入 ${added} 条`);
-        } catch {
-          showToast("格式错误");
-        }
-      };
-      reader.readAsText(file, "utf-8");
-      e.target.value = "";
-    });
-    $("btn-copy-ai").addEventListener("click", async () => {
-      const text = $("ai-export-preview").value;
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        $("ai-export-preview").select();
-        document.execCommand("copy");
-      }
-      showToast("已复制");
-    });
-    $("btn-clear-all").addEventListener("click", () => {
-      if (!confirm("清空全部记录？")) return;
-      entries = [];
-      saveEntries();
-      $("ai-export-preview").value = buildAISummary();
-      renderHistory();
-      renderInsights();
-      showToast("已清空");
+    // GitHub backup
+    const destination = GitBackup.destination;
+    $("git-backup-target").textContent = `${destination.repository} · ${destination.branch}`;
+    $("git-backup-path").textContent = destination.path;
+    $("btn-git-backup").addEventListener("click", () => runGitBackup("save"));
+    $("btn-git-restore").addEventListener("click", () => runGitBackup("restore"));
+    const backupModal = $("backup-modal");
+    const openBackup = () => (backupModal.hidden = false);
+    $("btn-open-backup-h").addEventListener("click", openBackup);
+    $("btn-open-backup-c").addEventListener("click", openBackup);
+    $("btn-close-backup").addEventListener("click", () => (backupModal.hidden = true));
+    backupModal.addEventListener("click", (e) => {
+      if (e.target === backupModal) backupModal.hidden = true;
     });
   }
 
