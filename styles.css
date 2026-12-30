@@ -247,16 +247,13 @@ button, input, select {
   place-items: center;
   width: clamp(27px, 9vw, 42px);
   aspect-ratio: 1;
-  border: 1px solid var(--card-border);
-  border-radius: clamp(9px, 3vw, 14px);
-  background: linear-gradient(145deg, var(--surface), var(--accent-soft) 62%);
-  box-shadow: inset 0 1px 0 #fff9, 0 2px 4px #76531d0c;
 }
 
-.score-type .ic {
-  width: 78%;
+.score-type .score-glyph {
+  width: 96%;
   height: auto;
   stroke-width: 1.85;
+  filter: drop-shadow(0 1.5px 1.25px var(--glyph-shadow));
 }
 
 .score-top {
@@ -279,10 +276,11 @@ button, input, select {
   background: var(--accent-soft);
 }
 
-.score-glyph.ic-energy { --glyph-fill: #ffd789; }
-.score-glyph.ic-mood { --glyph-fill: #cee2fc; }
-.score-glyph.ic-body { --glyph-fill: #bde7d1; }
-.score-glyph-fill { fill: var(--glyph-fill); }
+.score-glyph.ic-energy { --glyph-depth: #c7822b; --glyph-shadow: #9b5c3238; }
+.score-glyph.ic-mood { --glyph-depth: #5c97ca; --glyph-shadow: #315e9738; }
+.score-glyph.ic-body { --glyph-depth: #55ab7a; --glyph-shadow: #36785838; }
+.score-glyph-depth { fill: var(--glyph-depth); stroke: none; }
+.score-glyph-shine { stroke: #fff; opacity: .72; }
 .score-glyph-detail { opacity: .55; }
 
 .num-grid {

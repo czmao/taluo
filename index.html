@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="format-detection" content="telephone=no" />
   <title>taluo</title>
-  <link rel="stylesheet" href="styles.css?v=1.1.2" />
+  <link rel="stylesheet" href="styles.css?v=1.1.3" />
 </head>
 <body>
   <svg class="paw-defs" width="0" height="0" aria-hidden="true">
@@ -56,7 +56,7 @@
     <!-- ========== 主页面：只负责快速记 ========== -->
     <section id="view-log" class="view active" aria-label="记录">
       <header class="top-bar">
-        <span class="app-version">v1.1.2</span>
+        <span class="app-version">v1.1.3</span>
         <div class="top-actions">
           <button id="btn-time-pill" class="time-pill" type="button" aria-label="修改时间">
             <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -73,7 +73,17 @@
         <div class="score-card" data-dim="energy">
           <span class="score-type">
             <svg class="ic score-glyph ic-energy" viewBox="0 0 32 32" aria-hidden="true">
-              <path class="score-glyph-fill" d="M18 4.8 8 17a.9.9 0 0 0 .7 1.5h5.6l-.7 7.9a.7.7 0 0 0 1.2.5l10.1-12.5a.9.9 0 0 0-.7-1.5h-5.7l.7-7.6a.7.7 0 0 0-1.2-.5Z" />
+              <defs>
+                <path id="score-lightning" d="M18 4.8 8 17a.9.9 0 0 0 .7 1.5h5.6l-.7 7.9a.7.7 0 0 0 1.2.5l10.1-12.5a.9.9 0 0 0-.7-1.5h-5.7l.7-7.6a.7.7 0 0 0-1.2-.5Z" />
+                <linearGradient id="score-lightning-fill" x2=".48" y2="1">
+                  <stop stop-color="#fff2b1" />
+                  <stop offset=".55" stop-color="#ffcc62" />
+                  <stop offset="1" stop-color="#eea237" />
+                </linearGradient>
+              </defs>
+              <use href="#score-lightning" class="score-glyph-depth" transform="translate(0 1.6)" />
+              <use href="#score-lightning" fill="url(#score-lightning-fill)" stroke="none" />
+              <path class="score-glyph-shine" d="m11.2 15.8 5.3-6.5" />
               <path class="score-glyph-detail" d="M6.2 5v5m-2.5-2.5h5M26 21v4m-2-2h4" />
             </svg>
           </span>
@@ -83,7 +93,17 @@
         <div class="score-card" data-dim="mood">
           <span class="score-type">
             <svg class="ic score-glyph ic-mood" viewBox="0 0 32 32" aria-hidden="true">
-              <circle class="score-glyph-fill" cx="16" cy="16" r="11" />
+              <defs>
+                <circle id="score-smile" cx="16" cy="15" r="11" />
+                <radialGradient id="score-smile-fill" cx=".36" cy=".24" r=".82">
+                  <stop stop-color="#ebf7ff" />
+                  <stop offset=".55" stop-color="#b7dcfa" />
+                  <stop offset="1" stop-color="#78b8e8" />
+                </radialGradient>
+              </defs>
+              <use href="#score-smile" class="score-glyph-depth" transform="translate(0 1.6)" />
+              <use href="#score-smile" fill="url(#score-smile-fill)" stroke="none" />
+              <path class="score-glyph-shine" d="M8.8 11.3a7.3 7.3 0 0 1 4-3.5" />
               <path d="M12.5 17.8a3.9 3.9 0 0 0 7 0M12.2 13h.01m7.59 0h.01" />
               <path class="score-glyph-detail" d="M8.6 17.5h1.7m11.4 0h1.7" />
             </svg>
@@ -94,7 +114,17 @@
         <div class="score-card" data-dim="body">
           <span class="score-type">
             <svg class="ic score-glyph ic-body" viewBox="0 0 32 32" aria-hidden="true">
-              <path class="score-glyph-fill" d="M16 26.4S4.9 20 4.9 12.8a5.9 5.9 0 0 1 11.1-2.7 5.9 5.9 0 0 1 11.1 2.7C27.1 20 16 26.4 16 26.4Z" />
+              <defs>
+                <path id="score-heart" d="M16 26.4S4.9 20 4.9 12.8a5.9 5.9 0 0 1 11.1-2.7 5.9 5.9 0 0 1 11.1 2.7C27.1 20 16 26.4 16 26.4Z" />
+                <linearGradient id="score-heart-fill" x2=".46" y2="1">
+                  <stop stop-color="#e7ffec" />
+                  <stop offset=".5" stop-color="#a6e8bb" />
+                  <stop offset="1" stop-color="#6ac795" />
+                </linearGradient>
+              </defs>
+              <use href="#score-heart" class="score-glyph-depth" transform="translate(0 1.5)" />
+              <use href="#score-heart" fill="url(#score-heart-fill)" stroke="none" />
+              <path class="score-glyph-shine" d="M7.7 12.2a3.5 3.5 0 0 1 3.1-3" />
               <path d="M9.5 16h3.2l1.7-2.7 2.3 5.5 1.55-2.8h4.25" />
             </svg>
           </span>
