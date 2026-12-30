@@ -19,6 +19,7 @@
 - `tarot/cards.js` 存放 78 张牌的固定编号与名称。`TAROT_PLAYABLE_IDS` 列出已有插画、可抽取的牌，图档按同一编号存放在 `assets/tarot/`。
 - `tarot/meanings.js` 按同一个牌编号存放正逆位。`theme` 用于合读，`text` 用于牌义面和壁纸。
 - `tarot/spreads.js` 存放三张牌的牌位、读法提示和合读模板。
+- 新增插画后可运行 `python tools/check-tarot-art.py`。需要 FFmpeg。脚本查找完全相同的文件，并列出需要并排复查的近似构图。
 
 ## GitHub 备份
 

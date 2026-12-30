@@ -136,7 +136,7 @@ const Tarot = (() => {
       exportStatus.hidden = true;
       reset.hidden = true;
       deck.hidden = false;
-      deck.replaceChildren(...shuffled.map((card, index) => {
+      deck.replaceChildren(...shuffled.slice(0, 7).map((card, index) => {
         const button = document.createElement("button");
         button.type = "button";
         button.setAttribute("aria-label", `抽第 ${index + 1} 张盖牌`);
