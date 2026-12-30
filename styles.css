@@ -203,44 +203,71 @@ button, input, select, textarea {
 
 .num-grid {
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px 6px;
 }
 
-.num-btn {
-  height: 40px;
-  border: 1px solid var(--border);
-  background: #fafaf7;
-  color: var(--text-muted);
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.num-btn.paw-btn {
+  height: 52px;
+  border: none;
+  background: transparent;
   padding: 0;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  transition: transform 0.08s;
+  transition: transform 0.1s ease;
 }
 
-.num-btn:active {
-  transform: scale(0.94);
+.num-btn.paw-btn:active {
+  transform: scale(0.9);
 }
 
-.num-btn.active-energy {
-  background: var(--energy);
-  border-color: var(--energy);
-  color: #fff;
+.paw-svg {
+  width: 44px;
+  height: 48px;
+  overflow: visible;
 }
 
-.num-btn.active-mood {
-  background: var(--mood);
-  border-color: var(--mood);
-  color: #fff;
+.paw-svg ellipse,
+.paw-svg path {
+  fill: #f3f2ec;
+  stroke: #dcdad0;
+  stroke-width: 1.5;
+  transition: fill 0.15s ease, stroke 0.15s ease;
 }
 
-.num-btn.active-body {
-  background: var(--body);
-  border-color: var(--body);
-  color: #fff;
+.paw-svg .paw-num {
+  font-size: 13.5px;
+  font-weight: 800;
+  fill: var(--text-muted);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  pointer-events: none;
+  user-select: none;
+  transition: fill 0.15s ease;
+}
+
+.num-btn.paw-btn.active-energy .paw-svg ellipse,
+.num-btn.paw-btn.active-energy .paw-svg path {
+  fill: var(--energy);
+  stroke: var(--energy);
+}
+
+.num-btn.paw-btn.active-mood .paw-svg ellipse,
+.num-btn.paw-btn.active-mood .paw-svg path {
+  fill: var(--mood);
+  stroke: var(--mood);
+}
+
+.num-btn.paw-btn.active-body .paw-svg ellipse,
+.num-btn.paw-btn.active-body .paw-svg path {
+  fill: var(--body);
+  stroke: var(--body);
+}
+
+.num-btn.paw-btn.active-energy .paw-num,
+.num-btn.paw-btn.active-mood .paw-num,
+.num-btn.paw-btn.active-body .paw-num {
+  fill: #fff;
 }
 
 /* Tags */
@@ -829,12 +856,14 @@ button, input, select, textarea {
     padding: 12px 10px;
   }
   .num-grid {
-    gap: 3px;
+    gap: 6px 4px;
   }
-  .num-btn {
-    height: 38px;
-    border-radius: 8px;
-    font-size: 13px;
+  .num-btn.paw-btn {
+    height: 48px;
+  }
+  .paw-svg {
+    width: 40px;
+    height: 44px;
   }
   .tag-chip {
     padding: 7px 10px;

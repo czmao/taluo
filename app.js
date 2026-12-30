@@ -137,7 +137,20 @@
     window.scrollTo(0, 0);
   }
 
-  // ---------- 1-10 Score Picker ----------
+  // ---------- 1-10 Cat Paw Score Picker ----------
+  function pawSVG(num) {
+    return `
+      <svg class="paw-svg" viewBox="0 0 40 44" aria-hidden="true">
+        <ellipse cx="7.8" cy="15.2" rx="4" ry="5.2" transform="rotate(-24 7.8 15.2)" />
+        <ellipse cx="15.4" cy="9.2" rx="4.2" ry="5.6" transform="rotate(-9 15.4 9.2)" />
+        <ellipse cx="24.6" cy="9.2" rx="4.2" ry="5.6" transform="rotate(9 24.6 9.2)" />
+        <ellipse cx="32.2" cy="15.2" rx="4" ry="5.2" transform="rotate(24 32.2 15.2)" />
+        <path d="M20 17.5c-4.6 0-7.6 3.5-9.8 6.8-2.2 3.4-4 6.2-3.4 9.8.7 4 4.1 6.4 7.9 6.4 2.1 0 3.7-.9 5.3-.9s3.2.9 5.3.9c3.8 0 7.2-2.4 7.9-6.4.6-3.6-1.2-6.4-3.4-9.8-2.2-3.3-5.2-6.8-9.8-6.8z" />
+        <text x="20" y="32.8" text-anchor="middle" dominant-baseline="middle" class="paw-num">${num}</text>
+      </svg>
+    `;
+  }
+
   function renderScorePicker(containerId, outId, dim, scoreObj) {
     const box = $(containerId);
     const out = $(outId);
@@ -147,16 +160,17 @@
     for (let i = 1; i <= 10; i++) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "num-btn" + (scoreObj[dim] === i ? ` active-${dim}` : "");
-      btn.textContent = String(i);
+      btn.className = "num-btn paw-btn" + (scoreObj[dim] === i ? ` active-${dim}` : "");
+      btn.innerHTML = pawSVG(i);
       btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-label", `${i}分`);
       btn.setAttribute("aria-checked", String(scoreObj[dim] === i));
       btn.addEventListener("click", () => {
         scoreObj[dim] = i;
         out.textContent = String(i);
         box.querySelectorAll(".num-btn").forEach((b, idx) => {
           const isActive = idx + 1 === i;
-          b.className = "num-btn" + (isActive ? ` active-${dim}` : "");
+          b.className = "num-btn paw-btn" + (isActive ? ` active-${dim}` : "");
           b.setAttribute("aria-checked", String(isActive));
         });
       });
