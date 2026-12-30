@@ -56,24 +56,13 @@
 .tarot-cover {
   display: block;
   overflow: hidden;
-  background: #3c271b;
+  background: #3c271b url("assets/tarot/draw-back.webp?v=1.1.11") center / cover no-repeat;
   margin-bottom: 7px;
   box-shadow: 0 3px 0 #6e4631, 0 4px 0 #d8b883, 0 6px 0 #573828, 0 7px 0 #c7a774, 0 9px 12px #69462640;
 }
 
 .tarot-deck > button:disabled,
 .tarot-piles > button:disabled { visibility: hidden; }
-
-.tarot-cover-half {
-  position: absolute;
-  inset: 0 0 50%;
-  background: url("assets/tarot/draw-back.webp") center top / 100% 200% no-repeat;
-}
-
-.tarot-cover-half + .tarot-cover-half {
-  inset: 50% 0 0;
-  transform: rotate(180deg);
-}
 
 .tarot-results {
   display: grid;

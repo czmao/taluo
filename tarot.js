@@ -151,7 +151,9 @@ const Tarot = (() => {
         const button = document.createElement("button");
         button.type = "button";
         button.setAttribute("aria-label", `从第 ${index + 1} 堆随机抽一张`);
-        button.innerHTML = '<span class="tarot-cover"><span class="tarot-cover-half"></span><span class="tarot-cover-half"></span></span>';
+        const cover = document.createElement("span");
+        cover.className = "tarot-cover";
+        button.appendChild(cover);
         button.disabled = remaining.length === 0;
         button.addEventListener("click", () => {
           const position = Math.floor(Math.random() * remaining.length);
