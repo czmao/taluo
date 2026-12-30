@@ -141,47 +141,53 @@
     window.scrollTo(0, 0);
   }
 
-  // ---------- 1-5 Plush Cat Paw Score Picker ----------
+  // ---------- 1-5 Watercolor Cat Paw Score Picker ----------
   let pawUid = 0;
   function pawSVG(num, dim) {
-    const id = `pw${++pawUid}`;
+    const id = `wc${++pawUid}`;
     return `
       <svg class="paw-svg" viewBox="0 0 100 104" aria-hidden="true">
         <defs>
-          <radialGradient id="${id}-idle" cx="42%" cy="32%" r="70%">
-            <stop offset="0%" stop-color="#fffdfb" />
-            <stop offset="68%" stop-color="#f7eceb" />
-            <stop offset="100%" stop-color="#ecd8da" />
+          <filter id="${id}-edge" x="-12%" y="-12%" width="124%" height="124%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.068" numOctaves="3" seed="${(pawUid * 7) % 97}" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
+          </filter>
+          <radialGradient id="${id}-idle" cx="50%" cy="55%" r="65%">
+            <stop offset="0%" stop-color="#f7ecea" stop-opacity="0.72" />
+            <stop offset="72%" stop-color="#f1dfdc" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#dfc2be" stop-opacity="0.95" />
           </radialGradient>
-          <radialGradient id="${id}-energy" cx="40%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#ffd591" />
-            <stop offset="62%" stop-color="#f5a64a" />
-            <stop offset="100%" stop-color="#e3882b" />
+          <radialGradient id="${id}-energy" cx="52%" cy="58%" r="68%">
+            <stop offset="0%" stop-color="#fbd295" stop-opacity="0.86" />
+            <stop offset="68%" stop-color="#f1a14a" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#d97b24" stop-opacity="0.95" />
           </radialGradient>
-          <radialGradient id="${id}-mood" cx="40%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#c5befe" />
-            <stop offset="62%" stop-color="#8f81ed" />
-            <stop offset="100%" stop-color="#7062d8" />
+          <radialGradient id="${id}-mood" cx="52%" cy="58%" r="68%">
+            <stop offset="0%" stop-color="#c9c2fa" stop-opacity="0.86" />
+            <stop offset="68%" stop-color="#9283e8" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#6d5dc7" stop-opacity="0.95" />
           </radialGradient>
-          <radialGradient id="${id}-body" cx="40%" cy="28%" r="72%">
-            <stop offset="0%" stop-color="#8ee2d1" />
-            <stop offset="62%" stop-color="#48bda6" />
-            <stop offset="100%" stop-color="#2fa08c" />
+          <radialGradient id="${id}-body" cx="52%" cy="58%" r="68%">
+            <stop offset="0%" stop-color="#9ce4d4" stop-opacity="0.86" />
+            <stop offset="68%" stop-color="#48b8a2" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#29947f" stop-opacity="0.95" />
           </radialGradient>
         </defs>
-        <g class="paw-base" fill="url(#${id}-idle)">
-          <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
-          <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
-          <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
-          <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
-          <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
-        </g>
-        <g class="paw-fill" fill="url(#${id}-${dim})">
-          <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
-          <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
-          <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
-          <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
-          <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
+        <g filter="url(#${id}-edge)">
+          <g class="paw-base" fill="url(#${id}-idle)">
+            <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
+            <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
+            <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
+            <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
+            <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
+          </g>
+          <g class="paw-fill" fill="url(#${id}-${dim})">
+            <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
+            <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
+            <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
+            <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
+            <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
+          </g>
         </g>
         <text x="50" y="74" text-anchor="middle" dominant-baseline="middle" class="paw-num">${num}</text>
       </svg>
