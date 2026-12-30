@@ -1,6 +1,9 @@
 const Tarot = (() => {
   const artworkPath = "assets/tarot/";
   const cards = TAROT_PLAYABLE_IDS.map(id => ({ id, ...TAROT_CARDS[id], ...TAROT_MEANINGS[id] }));
+  const upperPileCount = 7;
+  const lowerPileCount = 4;
+  const pileCount = upperPileCount + lowerPileCount;
 
   let opened = false;
 
@@ -8,7 +11,9 @@ const Tarot = (() => {
     if (opened) return;
     opened = true;
 
-    const deck = document.getElementById("tarot-deck");
+    const table = document.getElementById("tarot-table");
+    const upperPiles = document.getElementById("tarot-deck");
+    const lowerPiles = document.getElementById("tarot-piles");
     const results = document.getElementById("tarot-results");
     const next = document.getElementById("tarot-next");
     const reset = document.getElementById("tarot-reset");
@@ -99,13 +104,12 @@ const Tarot = (() => {
       return button;
     }
 
-    function draw(card, source) {
-      source.disabled = true;
+    function draw(card) {
       results.hidden = false;
       const revealed = reveal(card);
       reset.hidden = false;
       const count = drawn.length;
-      deck.hidden = count !== 2;
+      table.hidden = count !== 2;
       continueDraw.hidden = count !== 1;
       download.hidden = count === 2;
       next.hidden = count !== 2;
@@ -135,15 +139,30 @@ const Tarot = (() => {
       download.hidden = true;
       exportStatus.hidden = true;
       reset.hidden = true;
-      deck.hidden = false;
-      deck.replaceChildren(...shuffled.slice(0, 7).map((card, index) => {
+      table.hidden = false;
+
+      const piles = Array.from({ length: pileCount }, () => []);
+      shuffled.forEach((card, index) => {
+        const pileIndex = index < pileCount ? index : Math.floor(Math.random() * pileCount);
+        piles[pileIndex].push(card);
+      });
+
+      const covers = piles.map((remaining, index) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.setAttribute("aria-label", `抽第 ${index + 1} 张盖牌`);
-        button.innerHTML = '<span class="tarot-cover-half"></span><span class="tarot-cover-half"></span>';
-        button.addEventListener("click", () => draw(card, button), { once: true });
+        button.setAttribute("aria-label", `从第 ${index + 1} 堆随机抽一张`);
+        button.innerHTML = '<span class="tarot-cover"><span class="tarot-cover-half"></span><span class="tarot-cover-half"></span></span>';
+        button.disabled = remaining.length === 0;
+        button.addEventListener("click", () => {
+          const position = Math.floor(Math.random() * remaining.length);
+          const [card] = remaining.splice(position, 1);
+          button.disabled = remaining.length === 0;
+          draw(card);
+        });
         return button;
-      }));
+      });
+      upperPiles.replaceChildren(...covers.slice(0, upperPileCount));
+      lowerPiles.replaceChildren(...covers.slice(upperPileCount));
     }
 
     continueDraw.addEventListener("click", () => {
@@ -152,8 +171,8 @@ const Tarot = (() => {
       exportStatus.hidden = true;
       next.textContent = "再选两张";
       next.hidden = false;
-      deck.hidden = false;
-      deck.querySelector("button:not(:disabled)").focus();
+      table.hidden = false;
+      table.querySelector("button:not(:disabled)").focus();
     });
     download.addEventListener("click", async () => {
       const spread = drawn.length === 3 ? TAROT_SPREADS[spreadIndex] : null;
@@ -182,7 +201,7 @@ const Tarot = (() => {
     });
     reset.addEventListener("click", () => {
       shuffle();
-      deck.firstElementChild.focus();
+      table.querySelector("button:not(:disabled)").focus();
     });
     shuffle();
   }
