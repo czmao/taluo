@@ -1,23 +1,24 @@
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-muted: #f5eff0;
-  --border: #ebe4e1;
-  --text: #4e3f3c;
-  --text-muted: #8f7c78;
-  --primary: #d48c98;
-  --primary-soft: #f5e9ec;
-  --energy: #dda05f;
-  --energy-soft: #f7ecde;
-  --mood: #9b8ec4;
-  --mood-soft: #efecf7;
-  --body: #6cae9f;
-  --body-soft: #e5f2ee;
-  --danger: #c67079;
-  --danger-soft: #f5e4e6;
+  --surface-muted: #f7f4f4;
+  --border: #eae5e3;
+  --text: #2d2827;
+  --text-muted: #8a807e;
+  --primary: #e86b80;
+  --primary-soft: #fdf0f2;
+  --energy: #f09a36;
+  --energy-soft: #fef4e6;
+  --mood: #7e72e8;
+  --mood-soft: #f0eefe;
+  --body: #36b09a;
+  --body-soft: #e6f6f3;
+  --danger: #d95a66;
+  --danger-soft: #fdedef;
   --radius: 18px;
   --radius-sm: 14px;
   --nav-h: 64px;
+  --shadow-card: 0 1px 2px rgba(45, 40, 39, 0.03), 0 6px 20px rgba(45, 40, 39, 0.045);
 }
 
 * {
@@ -177,6 +178,7 @@ button, input, select, textarea {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 11px 12px;
+  box-shadow: var(--shadow-card);
 }
 
 .score-top {
@@ -230,20 +232,32 @@ button, input, select, textarea {
 
 .paw-svg ellipse,
 .paw-svg path {
-  fill: #f0e2e4;
-  stroke: #d7c0c4;
-  stroke-width: 3.2;
-  transition: fill 0.15s ease, stroke 0.15s ease;
+  fill: #faf6f6;
+  stroke: #e4dadb;
+  stroke-width: 2.8;
+  transition: fill 0.16s ease, stroke 0.16s ease, filter 0.16s ease;
 }
 
 .paw-svg .paw-num {
   font-size: 32px;
   font-weight: 800;
-  fill: #8d7176;
+  fill: #9b8d8b;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   pointer-events: none;
   user-select: none;
-  transition: fill 0.15s ease;
+  transition: fill 0.16s ease;
+}
+
+.num-btn.paw-btn.active-energy .paw-svg {
+  filter: drop-shadow(0 4px 8px rgba(240, 154, 54, 0.34));
+}
+
+.num-btn.paw-btn.active-mood .paw-svg {
+  filter: drop-shadow(0 4px 8px rgba(126, 114, 232, 0.34));
+}
+
+.num-btn.paw-btn.active-body .paw-svg {
+  filter: drop-shadow(0 4px 8px rgba(54, 176, 154, 0.34));
 }
 
 .num-btn.paw-btn.active-energy .paw-svg ellipse,
@@ -289,12 +303,15 @@ button, input, select, textarea {
   align-items: center;
   gap: 3px;
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(45, 40, 39, 0.04);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .tag-chip.selected {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: linear-gradient(180deg, #ef788c 0%, #e16075 100%);
+  border-color: transparent;
   color: #fff;
+  box-shadow: 0 4px 12px rgba(232, 107, 128, 0.28);
 }
 
 .tag-chip.tag-add {
@@ -338,7 +355,7 @@ button, input, select, textarea {
   height: 48px;
   border: none;
   border-radius: var(--radius);
-  background: var(--primary);
+  background: linear-gradient(180deg, #f07b8f 0%, #e25f75 100%);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -349,6 +366,8 @@ button, input, select, textarea {
   gap: 8px;
   cursor: pointer;
   margin-top: 2px;
+  box-shadow: 0 6px 16px rgba(232, 107, 128, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
 }
 
 .btn-save:active {
