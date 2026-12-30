@@ -824,6 +824,12 @@
   function init() {
     setLogTime(new Date());
 
+    if (window.isSecureContext && "serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch((error) => {
+        console.warn("图片缓存未启用。", error);
+      });
+    }
+
     renderScorePicker("picker-energy", "energy", logScores);
     renderScorePicker("picker-mood", "mood", logScores);
     renderScorePicker("picker-body", "body", logScores);
