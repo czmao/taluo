@@ -15,8 +15,8 @@
   let selectedLogTags = new Set();
   let selectedEditTags = new Set();
 
-  let logScores = { energy: 6, mood: 6, body: 6 };
-  let editScores = { energy: 6, mood: 6, body: 6 };
+  let logScores = { energy: 3, mood: 3, body: 3 };
+  let editScores = { energy: 3, mood: 3, body: 3 };
 
   let reportMode = "month";
   let reportYear = new Date().getFullYear();
@@ -157,7 +157,7 @@
     box.innerHTML = "";
     out.textContent = scoreObj[dim];
 
-    for (let i = 1; i <= 10; i++) {
+    for (let i = 1; i <= 5; i++) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "num-btn paw-btn" + (scoreObj[dim] === i ? ` active-${dim}` : "");
@@ -301,9 +301,9 @@
     $("edit-time").value = toLocalInputValue(new Date(entry.timestamp));
     $("edit-event").value = entry.event || "";
     editScores = {
-      energy: Number(entry.energy) || 5,
-      mood: Number(entry.mood) || 5,
-      body: Number(entry.body) || 5,
+      energy: Math.min(5, Math.max(1, Number(entry.energy) || 3)),
+      mood: Math.min(5, Math.max(1, Number(entry.mood) || 3)),
+      body: Math.min(5, Math.max(1, Number(entry.body) || 3)),
     };
     selectedEditTags = new Set(entry.tags || []);
     (entry.tags || []).forEach((t) => {
@@ -403,9 +403,9 @@
     const plotH = h - pT - pB;
 
     const xFor = (i) => pL + (i / (slotCount - 1)) * plotW;
-    const yFor = (val) => pT + ((10 - val) / 9) * plotH;
+    const yFor = (val) => pT + ((5 - val) / 4) * plotH;
 
-    const grid = [1, 4, 7, 10]
+    const grid = [1, 2, 3, 4, 5]
       .map(
         (v) => `
         <line x1="${pL}" y1="${yFor(v)}" x2="${w - pR}" y2="${yFor(v)}" stroke="#e6e6df" stroke-dasharray="3 3" />
@@ -477,7 +477,7 @@
       return;
     }
 
-    const pct = (v) => `${Math.max(4, (v / 10) * 100).toFixed(1)}%`;
+    const pct = (v) => `${Math.max(6, (v / 5) * 100).toFixed(1)}%`;
     const sorted = Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
     box.innerHTML = sorted
       .map(([tag, items]) => {
@@ -516,7 +516,7 @@
   // ---------- Export ----------
   function buildAISummary() {
     const hideEvent = $("toggle-hide-event").checked;
-    const head = `身心打分记录（1-10分，共${entries.length}条），请分析规律与建议：\n`;
+    const head = `身心打分记录（1-5分，共${entries.length}条），请分析规律与建议：\n`;
     if (!entries.length) return head + "（无）";
     return (
       head +
@@ -721,9 +721,9 @@
               id,
               timestamp: item.timestamp,
               event: String(item.event || ""),
-              energy: Math.min(10, Math.max(1, Number(item.energy) || 5)),
-              mood: Math.min(10, Math.max(1, Number(item.mood) || 5)),
-              body: Math.min(10, Math.max(1, Number(item.body) || 5)),
+              energy: Math.min(5, Math.max(1, Number(item.energy) || 3)),
+              mood: Math.min(5, Math.max(1, Number(item.mood) || 3)),
+              body: Math.min(5, Math.max(1, Number(item.body) || 3)),
               tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
             });
             added++;

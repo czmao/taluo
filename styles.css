@@ -208,7 +208,7 @@ button, input, select, textarea {
 }
 
 .num-btn.paw-btn {
-  height: 46px;
+  height: 58px;
   border: none;
   background: transparent;
   padding: 0;
@@ -223,8 +223,8 @@ button, input, select, textarea {
 }
 
 .paw-svg {
-  width: 44px;
-  height: 46px;
+  width: 52px;
+  height: 54px;
   overflow: visible;
 }
 
@@ -859,11 +859,11 @@ button, input, select, textarea {
     gap: 6px 4px;
   }
   .num-btn.paw-btn {
-    height: 48px;
+    height: 54px;
   }
   .paw-svg {
-    width: 40px;
-    height: 44px;
+    width: 48px;
+    height: 50px;
   }
   .tag-chip {
     padding: 7px 10px;
