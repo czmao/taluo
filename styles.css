@@ -1,20 +1,20 @@
 :root {
-  --bg: #f2ebe5;
-  --surface: #faf6f2;
-  --surface-muted: #ede2e2;
-  --border: #e2d6cd;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f5eff0;
+  --border: #ebe4e1;
   --text: #4e3f3c;
   --text-muted: #8f7c78;
   --primary: #d48c98;
-  --primary-soft: #efe0e3;
+  --primary-soft: #f5e9ec;
   --energy: #dda05f;
-  --energy-soft: #f5e8d6;
+  --energy-soft: #f7ecde;
   --mood: #9b8ec4;
-  --mood-soft: #e9e5f3;
+  --mood-soft: #efecf7;
   --body: #6cae9f;
-  --body-soft: #dfefea;
+  --body-soft: #e5f2ee;
   --danger: #c67079;
-  --danger-soft: #f3e0e2;
+  --danger-soft: #f5e4e6;
   --radius: 18px;
   --radius-sm: 14px;
   --nav-h: 64px;
@@ -671,7 +671,7 @@ button, input, select, textarea {
   bottom: 0;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
-  background: rgba(242, 235, 229, 0.96);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
   display: grid;
