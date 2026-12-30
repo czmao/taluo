@@ -247,6 +247,20 @@ button, input, select {
   background: var(--accent-soft);
 }
 
+.score-name .score-glyph {
+  padding: 4px;
+  stroke-width: 1.65;
+}
+
+#view-log .score-top {
+  margin-bottom: 3px;
+}
+
+.score-glyph.ic-energy { --glyph-fill: #ffd789; }
+.score-glyph.ic-mood { --glyph-fill: #cee2fc; }
+.score-glyph.ic-body { --glyph-fill: #bde7d1; }
+.score-glyph-fill { fill: var(--glyph-fill); }
+
 .num-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -422,6 +436,12 @@ button, input, select {
 .btn-save:active {
   opacity: 0.9;
   transform: scale(0.99);
+}
+
+.btn-save .ic {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.85;
 }
 
 /* History */
@@ -664,7 +684,7 @@ button, input, select {
   min-height: 180px;
 }
 
-.chart-box svg {
+.chart-box > svg {
   width: 100%;
   height: auto;
   display: block;
@@ -684,6 +704,10 @@ button, input, select {
 
 .report-highlights strong {
   color: var(--text);
+}
+
+.report-highlights:empty {
+  display: none;
 }
 
 .bar-list {
@@ -732,11 +756,37 @@ button, input, select {
   border-radius: 999px;
 }
 
-.empty-state {
-  text-align: center;
-  color: var(--text-muted);
-  padding: 28px 12px;
-  font-size: 14px;
+.empty-state-icon {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
+
+.empty-state-icon .ic {
+  width: 64px;
+  height: 64px;
+  padding: 12px;
+  border-radius: 22px;
+  stroke-width: 2.2;
+}
+
+.empty-state-chart {
+  min-height: inherit;
+}
+
+.empty-state-chart .ic {
+  background: var(--mood-soft);
+  color: var(--mood);
+}
+
+.empty-state-tags .ic {
+  background: var(--energy-soft);
+  color: var(--energy);
+}
+
+.empty-state-history .ic {
+  background: var(--body-soft);
+  color: var(--body);
 }
 
 /* Bottom Navigation */

@@ -72,8 +72,9 @@
         <div class="score-card" data-dim="energy">
           <div class="score-top">
             <span class="score-name">
-              <svg class="ic ic-energy" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-              精力
+              <svg class="ic score-glyph ic-energy" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="score-glyph-fill" d="m13.5 2.5-9 11.3h6l-.6 7.7 9.6-12h-6.4z" />
+              </svg>
             </span>
           </div>
           <div id="picker-energy" class="num-grid" role="radiogroup" aria-label="精力评分"></div>
@@ -82,8 +83,10 @@
         <div class="score-card" data-dim="mood">
           <div class="score-top">
             <span class="score-name">
-              <svg class="ic ic-mood" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 10h.01M15 10h.01"/></svg>
-              情绪
+              <svg class="ic score-glyph ic-mood" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="score-glyph-fill" cx="12" cy="12" r="9" />
+                <path d="M8.5 13.5a4 4 0 0 0 7 0M9 9.5h.01m5.99 0h.01" />
+              </svg>
             </span>
           </div>
           <div id="picker-mood" class="num-grid" role="radiogroup" aria-label="情绪评分"></div>
@@ -92,8 +95,10 @@
         <div class="score-card" data-dim="body">
           <div class="score-top">
             <span class="score-name">
-              <svg class="ic ic-body" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
-              身体
+              <svg class="ic score-glyph ic-body" viewBox="0 0 24 24" aria-hidden="true">
+                <path class="score-glyph-fill" d="M12 20.5S3.5 15.6 3.5 9.9a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2c0 5.7-8.5 10.6-8.5 10.6Z" />
+                <path d="M7 12h2.5l1.3-2 1.7 4 1.4-2H17" />
+              </svg>
             </span>
           </div>
           <div id="picker-body" class="num-grid" role="radiogroup" aria-label="身体评分"></div>
@@ -106,9 +111,10 @@
           <input id="input-event" type="text" aria-label="事件" enterkeyhint="done" />
         </div>
 
-        <button class="btn-save" type="submit">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg>
-          保存
+        <button class="btn-save" type="submit" aria-label="保存">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><path d="m8 12 2.7 2.7L16 9.5" />
+          </svg>
         </button>
       </form>
     </section>
@@ -190,9 +196,10 @@
           <input id="edit-event" type="text" aria-label="事件" />
         </div>
 
-        <button class="btn-save" type="submit">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg>
-          保存修改
+        <button class="btn-save" type="submit" aria-label="保存修改">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><path d="m8 12 2.7 2.7L16 9.5" />
+          </svg>
         </button>
       </form>
     </section>

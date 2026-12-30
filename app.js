@@ -358,7 +358,16 @@
     }
 
     if (!list.length) {
-      box.innerHTML = `<div class="card empty-state">暂无记录</div>`;
+      box.innerHTML = `
+        <div class="card">
+          <div class="empty-state-icon empty-state-history">
+            <svg class="ic" viewBox="0 0 48 48" role="img" aria-label="暂无记录">
+              <rect x="11" y="6" width="27" height="36" rx="6" />
+              <path d="M7 15h8M7 24h8M7 33h8" />
+              <path d="M21 19h11m-11 7h8m-8 7h11" stroke-dasharray="2 4" opacity=".55" />
+            </svg>
+          </div>
+        </div>`;
       return;
     }
 
@@ -505,7 +514,14 @@
 
     const active = points.filter((p) => p.hasData);
     if (!active.length) {
-      box.innerHTML = `<div class="empty-state">无数据</div>`;
+      box.innerHTML = `
+        <div class="empty-state-icon empty-state-chart">
+          <svg class="ic" viewBox="0 0 48 48" role="img" aria-label="无数据">
+            <rect x="5" y="7" width="38" height="34" rx="8" />
+            <path d="M14 16v16h20" />
+            <path d="M20 18h14m-14 7h14" stroke-dasharray="2 4" opacity=".55" />
+          </svg>
+        </div>`;
       hi.innerHTML = "";
       return;
     }
@@ -590,7 +606,14 @@
     });
 
     if (!map.size) {
-      box.innerHTML = `<div class="empty-state">无标签统计</div>`;
+      box.innerHTML = `
+        <div class="empty-state-icon empty-state-tags">
+          <svg class="ic" viewBox="0 0 48 48" role="img" aria-label="无标签统计">
+            <path d="M10 14a4 4 0 0 1 4-4h10a4 4 0 0 1 2.8 1.2l11 11a4 4 0 0 1 0 5.6L27.8 38a4 4 0 0 1-5.6 0l-11-11A4 4 0 0 1 10 24Z" />
+            <circle cx="18" cy="18" r="2.5" />
+            <path d="m24 24 6 6" opacity=".55" />
+          </svg>
+        </div>`;
       return;
     }
 
