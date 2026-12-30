@@ -11,6 +11,14 @@
 ## 使用方式
 直接双击打开 `index.html` 即可使用。日志先保存在当前浏览器，再由浏览器加密后备份到 GitHub。
 
+## 小黑猫塔罗
+
+从底部叠牌图标进入。抽到一张可以直接翻看牌义，也可以继续抽到三张再选择读法。每张牌的正逆位在抽出时随机确定。下载会生成一张 1080 × 1920 的竖屏 PNG。
+
+- `tarot/cards.js` 存放 78 张牌的固定编号与名称。`TAROT_PLAYABLE_IDS` 列出已有插画、可抽取的牌，图档按同一编号存放在 `assets/tarot/`。
+- `tarot/meanings.js` 按同一个牌编号存放正逆位。`theme` 用于合读，`text` 用于牌义面和壁纸。
+- `tarot/spreads.js` 存放三张牌的牌位、读法提示和合读模板。
+
 ## GitHub 备份
 
 在「历史」或「曲线」右上角打开「GitHub 备份」。固定位置是 `czmao/taluo` 仓库的 `taluo-backup` 分支，文件路径为 `backups/admin.jsonl`。

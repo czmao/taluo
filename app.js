@@ -220,6 +220,7 @@
 
     if (name === "history") renderHistory();
     if (name === "chart") renderInsights();
+    if (name === "tarot") Tarot.open();
     window.scrollTo(0, 0);
   }
 
@@ -236,14 +237,9 @@
         <svg class="paw-base" viewBox="0 0 1312 1199">
           <g id="${surfaceId}" class="paw-surface">
             <g class="paw-open">${coloredPaw("paw-photo", "paw-pad-mask")}</g>
-            <g class="paw-grip">
-              <use href="#paw-photo" mask="url(#paw-heel-mask)" />
-              <g mask="url(#paw-toes-mask)">
-                <g transform="translate(33 18) scale(.95 1)">
-                  ${coloredPaw("paw-grip-photo", "paw-grip-pad-mask")}
-                  <use href="#paw-grip-tips" />
-                </g>
-              </g>
+            <g class="paw-grip" transform="translate(33 0) scale(.95 1)">
+              ${coloredPaw("paw-grip-photo", "paw-grip-pad-mask")}
+              <use href="#paw-grip-tips" />
             </g>
           </g>
         </svg>

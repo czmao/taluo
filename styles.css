@@ -883,7 +883,7 @@ button, input, select {
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -4px 20px #76531d13;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   z-index: 30;
 }
 
