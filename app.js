@@ -137,15 +137,48 @@
     window.scrollTo(0, 0);
   }
 
-  // ---------- 1-10 Cat Paw Score Picker ----------
-  function pawSVG(num) {
+  // ---------- 1-5 Plush Cat Paw Score Picker ----------
+  let pawUid = 0;
+  function pawSVG(num, dim) {
+    const id = `pw${++pawUid}`;
     return `
       <svg class="paw-svg" viewBox="0 0 100 104" aria-hidden="true">
-        <ellipse cx="16" cy="40" rx="9.5" ry="13.5" transform="rotate(-26 16 40)" />
-        <ellipse cx="37" cy="21" rx="9.5" ry="14.5" transform="rotate(-9 37 21)" />
-        <ellipse cx="63" cy="21" rx="9.5" ry="14.5" transform="rotate(9 63 21)" />
-        <ellipse cx="84" cy="40" rx="9.5" ry="13.5" transform="rotate(26 84 40)" />
-        <path d="M50 43 C39 43 32 54 24 66 C17 75 19 88 29 93 C37 97 44 92 50 92 C56 92 63 97 71 93 C81 88 83 75 76 66 C68 54 61 43 50 43 Z" />
+        <defs>
+          <radialGradient id="${id}-idle" cx="42%" cy="32%" r="70%">
+            <stop offset="0%" stop-color="#fffdfb" />
+            <stop offset="68%" stop-color="#f7eceb" />
+            <stop offset="100%" stop-color="#ecd8da" />
+          </radialGradient>
+          <radialGradient id="${id}-energy" cx="40%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#ffd591" />
+            <stop offset="62%" stop-color="#f5a64a" />
+            <stop offset="100%" stop-color="#e3882b" />
+          </radialGradient>
+          <radialGradient id="${id}-mood" cx="40%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#c5befe" />
+            <stop offset="62%" stop-color="#8f81ed" />
+            <stop offset="100%" stop-color="#7062d8" />
+          </radialGradient>
+          <radialGradient id="${id}-body" cx="40%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#8ee2d1" />
+            <stop offset="62%" stop-color="#48bda6" />
+            <stop offset="100%" stop-color="#2fa08c" />
+          </radialGradient>
+        </defs>
+        <g class="paw-base" fill="url(#${id}-idle)">
+          <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
+          <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
+          <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
+          <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
+          <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
+        </g>
+        <g class="paw-fill" fill="url(#${id}-${dim})">
+          <ellipse cx="16" cy="40" rx="10" ry="14" transform="rotate(-26 16 40)" />
+          <ellipse cx="37" cy="21" rx="10" ry="15" transform="rotate(-9 37 21)" />
+          <ellipse cx="63" cy="21" rx="10" ry="15" transform="rotate(9 63 21)" />
+          <ellipse cx="84" cy="40" rx="10" ry="14" transform="rotate(26 84 40)" />
+          <path d="M50 42 C38.5 42 31.5 53.5 23.5 66 C16.5 75.5 18.5 89 29 94 C37 97.5 44 92.5 50 92.5 C56 92.5 63 97.5 71 94 C81.5 89 83.5 75.5 76.5 66 C68.5 53.5 61.5 42 50 42 Z" />
+        </g>
         <text x="50" y="74" text-anchor="middle" dominant-baseline="middle" class="paw-num">${num}</text>
       </svg>
     `;
@@ -161,7 +194,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "num-btn paw-btn" + (scoreObj[dim] === i ? ` active-${dim}` : "");
-      btn.innerHTML = pawSVG(i);
+      btn.innerHTML = pawSVG(i, dim);
       btn.setAttribute("role", "radio");
       btn.setAttribute("aria-label", `${i}分`);
       btn.setAttribute("aria-checked", String(scoreObj[dim] === i));

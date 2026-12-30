@@ -174,11 +174,14 @@ button, input, select, textarea {
 
 .score-card,
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: linear-gradient(180deg, #ffffff 0%, #fdfafa 100%);
+  border: 1px solid #efe8e6;
+  border-radius: 22px;
   padding: 11px 12px;
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    0 2px 4px rgba(105, 82, 78, 0.04),
+    0 10px 24px rgba(105, 82, 78, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .score-top {
@@ -225,63 +228,69 @@ button, input, select, textarea {
 }
 
 .paw-svg {
-  width: 52px;
-  height: 54px;
+  width: 54px;
+  height: 56px;
   overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(120, 92, 88, 0.14));
+  transition: transform 0.16s ease, filter 0.16s ease;
 }
 
-.paw-svg ellipse,
-.paw-svg path {
-  fill: #faf6f6;
-  stroke: #e4dadb;
-  stroke-width: 2.8;
-  transition: fill 0.16s ease, stroke 0.16s ease, filter 0.16s ease;
+.paw-svg .paw-base {
+  opacity: 1;
+  stroke: #e7d8d8;
+  stroke-width: 2.2;
+  transition: opacity 0.16s ease;
+}
+
+.paw-svg .paw-fill {
+  opacity: 0;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 2;
+  transition: opacity 0.16s ease;
 }
 
 .paw-svg .paw-num {
   font-size: 32px;
   font-weight: 800;
-  fill: #9b8d8b;
+  fill: #a08989;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   pointer-events: none;
   user-select: none;
   transition: fill 0.16s ease;
 }
 
+.num-btn.paw-btn.active-energy .paw-base,
+.num-btn.paw-btn.active-mood .paw-base,
+.num-btn.paw-btn.active-body .paw-base {
+  opacity: 0;
+}
+
+.num-btn.paw-btn.active-energy .paw-fill,
+.num-btn.paw-btn.active-mood .paw-fill,
+.num-btn.paw-btn.active-body .paw-fill {
+  opacity: 1;
+}
+
 .num-btn.paw-btn.active-energy .paw-svg {
-  filter: drop-shadow(0 4px 8px rgba(240, 154, 54, 0.34));
+  transform: scale(1.06);
+  filter: drop-shadow(0 5px 10px rgba(240, 154, 54, 0.36));
 }
 
 .num-btn.paw-btn.active-mood .paw-svg {
-  filter: drop-shadow(0 4px 8px rgba(126, 114, 232, 0.34));
+  transform: scale(1.06);
+  filter: drop-shadow(0 5px 10px rgba(126, 114, 232, 0.36));
 }
 
 .num-btn.paw-btn.active-body .paw-svg {
-  filter: drop-shadow(0 4px 8px rgba(54, 176, 154, 0.34));
-}
-
-.num-btn.paw-btn.active-energy .paw-svg ellipse,
-.num-btn.paw-btn.active-energy .paw-svg path {
-  fill: var(--energy);
-  stroke: var(--energy);
-}
-
-.num-btn.paw-btn.active-mood .paw-svg ellipse,
-.num-btn.paw-btn.active-mood .paw-svg path {
-  fill: var(--mood);
-  stroke: var(--mood);
-}
-
-.num-btn.paw-btn.active-body .paw-svg ellipse,
-.num-btn.paw-btn.active-body .paw-svg path {
-  fill: var(--body);
-  stroke: var(--body);
+  transform: scale(1.06);
+  filter: drop-shadow(0 5px 10px rgba(54, 176, 154, 0.36));
 }
 
 .num-btn.paw-btn.active-energy .paw-num,
 .num-btn.paw-btn.active-mood .paw-num,
 .num-btn.paw-btn.active-body .paw-num {
   fill: #fff;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
 }
 
 /* Tags */
@@ -352,10 +361,10 @@ button, input, select, textarea {
 /* Save button */
 .btn-save {
   width: 100%;
-  height: 48px;
+  height: 50px;
   border: none;
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, #f07b8f 0%, #e25f75 100%);
+  border-radius: 25px;
+  background: linear-gradient(180deg, #f693a5 0%, #e56a80 100%);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
@@ -366,7 +375,10 @@ button, input, select, textarea {
   gap: 8px;
   cursor: pointer;
   margin-top: 2px;
-  box-shadow: 0 6px 16px rgba(232, 107, 128, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 8px 20px rgba(229, 106, 128, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.42),
+    inset 0 -2px 4px rgba(186, 62, 85, 0.16);
   transition: transform 0.1s ease, box-shadow 0.15s ease;
 }
 
