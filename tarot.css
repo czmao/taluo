@@ -14,8 +14,10 @@
 
 .tarot-table {
   --tarot-table-gap: clamp(8px, 2.5vw, 10px);
-  --tarot-cover-width: min(108px, calc((100% - 3 * var(--tarot-table-gap)) / 4));
-  padding: clamp(8px, 3vw, 16px) 4px;
+  --tarot-cover-width: min(96px, calc((100% - 3 * var(--tarot-table-gap)) / 4));
+  display: grid;
+  gap: var(--tarot-table-gap);
+  padding: clamp(8px, 3vw, 16px) clamp(4px, 2vw, 10px);
 }
 
 .tarot-deck,
@@ -26,7 +28,6 @@
 }
 
 .tarot-deck { flex-wrap: wrap; }
-.tarot-piles { margin-top: clamp(14px, 4vw, 22px); }
 
 .tarot-cover,
 .tarot-card {
@@ -56,11 +57,7 @@
   display: block;
   overflow: hidden;
   background: #3c271b;
-}
-
-.tarot-piles .tarot-cover {
-  width: 78%;
-  margin: 0 auto 7px;
+  margin-bottom: 7px;
   box-shadow: 0 3px 0 #6e4631, 0 4px 0 #d8b883, 0 6px 0 #573828, 0 7px 0 #c7a774, 0 9px 12px #69462640;
 }
 
