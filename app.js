@@ -240,6 +240,7 @@
   function renderScorePicker(containerId, dim, scoreObj) {
     const box = $(containerId);
     box.innerHTML = "";
+    let pendingTap = null;
 
     function selectPaw(button) {
       const score = Number(button.dataset.score);
@@ -247,6 +248,12 @@
       box.querySelector('[aria-checked="true"]')?.setAttribute("aria-checked", "false");
       button.setAttribute("aria-checked", "true");
       scoreObj[dim] = score;
+    }
+
+    function matchesTap(event, button) {
+      return pendingTap?.pointerId === event.pointerId &&
+        pendingTap.button === button &&
+        Math.hypot(event.clientX - pendingTap.x, event.clientY - pendingTap.y) <= 8;
     }
 
     for (let i = 1; i <= 5; i++) {
@@ -258,15 +265,17 @@
       btn.setAttribute("role", "radio");
       btn.setAttribute("aria-label", `${i}分`);
       btn.setAttribute("aria-checked", String(scoreObj[dim] === i));
-      btn.addEventListener("click", () => selectPaw(btn));
+      btn.addEventListener("click", (event) => {
+        if (event.detail === 0) selectPaw(btn);
+      });
       box.appendChild(btn);
     }
 
     box.onpointerdown = (event) => {
       const button = event.target.closest(".paw-btn");
       if (!button || !event.isPrimary || event.button !== 0) return;
+      pendingTap = { button, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       if (button.hasPointerCapture(event.pointerId)) button.releasePointerCapture(event.pointerId);
-      selectPaw(button);
       PawMotion.touch(button, event, true);
     };
 
@@ -275,19 +284,32 @@
       const pressed = (event.buttons & 1) !== 0;
       if (!pressed && event.pointerType !== "mouse") return;
       const button = event.target.closest(".paw-btn");
+      if (pendingTap?.pointerId === event.pointerId && !matchesTap(event, button)) {
+        pendingTap = null;
+      }
       const art = button?.querySelector(".paw-art").getBoundingClientRect();
       if (!art || event.clientX < art.left || event.clientX > art.right ||
           event.clientY < art.top || event.clientY > art.bottom) {
         PawMotion.release(box);
         return;
       }
-      selectPaw(button);
       PawMotion.touch(button, event, pressed);
     };
 
-    box.onpointerup = () => PawMotion.release(box, 45);
-    box.onpointercancel = () => PawMotion.release(box);
-    box.onpointerleave = () => PawMotion.release(box);
+    box.onpointerup = (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      const button = event.target.closest(".paw-btn");
+      if (matchesTap(event, button)) selectPaw(button);
+      pendingTap = null;
+      PawMotion.release(box, 45);
+    };
+    function cancelTap(event) {
+      if (!event.isPrimary) return;
+      pendingTap = null;
+      PawMotion.release(box);
+    }
+    box.onpointercancel = cancelTap;
+    box.onpointerleave = cancelTap;
   }
 
   // ---------- Tags ----------
