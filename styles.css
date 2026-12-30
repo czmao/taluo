@@ -931,6 +931,24 @@ button, input, select {
   border-radius: var(--radius-sm);
 }
 
+.git-backup-config summary {
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.git-backup-config summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.git-backup-fields {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .git-backup-location,
 .git-backup-help,
 .git-backup-status {
@@ -993,6 +1011,19 @@ button, input, select {
 }
 
 .git-backup-status:empty { display: none; }
+
+.git-auto-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.git-auto-option input {
+  margin: 0;
+  accent-color: var(--primary);
+}
 
 .git-backup button:disabled {
   cursor: wait;

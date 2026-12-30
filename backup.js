@@ -9,6 +9,7 @@ const GitBackup = (() => {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const additionalData = encoder.encode(`${format}:${repository}:${branch}:${path}`);
+  const tokenContext = encoder.encode(`${format}:remembered-token:${repository}`);
 
   function base64(bytes) {
     const parts = [];
@@ -22,20 +23,24 @@ const GitBackup = (() => {
     return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
   }
 
-  async function deriveKey(password, salt, usage) {
+  async function keyForSalt(credentials, salt) {
+    if (credentials.key) {
+      if (base64(credentials.salt) !== base64(salt)) {
+        throw new Error("远端备份的加密配置有变化，请重新填写密码和令牌备份一次");
+      }
+      return credentials.key;
+    }
     const key = await crypto.subtle.importKey(
-      "raw", encoder.encode(password), "PBKDF2", false, ["deriveKey"]
+      "raw", encoder.encode(credentials.password), "PBKDF2", false, ["deriveKey"]
     );
     return crypto.subtle.deriveKey(
       { name: "PBKDF2", hash: "SHA-256", salt, iterations: 600000 },
-      key, { name: "AES-GCM", length: 256 }, false, [usage]
+      key, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
     );
   }
 
-  async function seal(data, password) {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
+  async function seal(data, key, salt) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveKey(password, salt, "encrypt");
     const ciphertext = await crypto.subtle.encrypt(
       { name: "AES-GCM", iv, additionalData }, key, encoder.encode(JSON.stringify(data))
     );
@@ -43,7 +48,7 @@ const GitBackup = (() => {
     return base64(encoder.encode(JSON.stringify(envelope) + "\n"));
   }
 
-  async function unseal(text, password) {
+  async function unseal(text, credentials) {
     let salt, iv, ciphertext;
     try {
       const envelope = JSON.parse(text);
@@ -55,7 +60,7 @@ const GitBackup = (() => {
     } catch {
       throw new Error("GitHub 备份文件格式无效");
     }
-    const key = await deriveKey(password, salt, "decrypt");
+    const key = await keyForSalt(credentials, salt);
     let data;
     try {
       data = await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData }, key, ciphertext);
@@ -63,15 +68,63 @@ const GitBackup = (() => {
       throw new Error("备份密码不正确，或文件已损坏");
     }
     try {
-      return JSON.parse(decoder.decode(data));
+      return { data: JSON.parse(decoder.decode(data)), key, salt };
     } catch {
       throw new Error("备份数据格式无效");
     }
   }
 
-  function validatePassword(password) {
+  async function credentialsForPassword(password, useRemembered) {
     if (!globalThis.crypto?.subtle) throw new Error("请通过 HTTPS 或本地预览使用 GitHub 备份");
-    if (!password.trim()) throw new Error("请输入备份密码");
+    if (password.trim()) return { password };
+    const saved = useRemembered ? await readCredentials() : undefined;
+    if (!saved?.key) throw new Error("请输入备份密码");
+    return saved;
+  }
+
+  async function deviceSettings(mode, action) {
+    const db = await new Promise((resolve, reject) => {
+      const open = indexedDB.open("taluo_backup_device_v1", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("settings");
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction("settings", mode);
+        const request = action(tx.objectStore("settings"));
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  async function rememberCredentials(key, salt, token) {
+    try {
+      if (!token) {
+        await deviceSettings("readwrite", (store) => {
+          const existing = store.get("credentials");
+          existing.onsuccess = () => store.put({ ...existing.result, key, salt }, "credentials");
+          return existing;
+        });
+        return true;
+      }
+      const tokenKey = await crypto.subtle.generateKey(
+        { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+      );
+      const tokenIv = crypto.getRandomValues(new Uint8Array(12));
+      const encryptedToken = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: tokenIv, additionalData: tokenContext }, tokenKey, encoder.encode(token)
+      );
+      await deviceSettings("readwrite", (store) => store.put(
+        { key, salt, tokenKey, tokenIv, encryptedToken }, "credentials"
+      ));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async function request(endpoint, token, { method = "GET", body, accept = "application/vnd.github+json" } = {}) {
@@ -114,14 +167,14 @@ const GitBackup = (() => {
     return file;
   }
 
-  async function readBackup(file, password, token) {
+  async function readBackup(file, credentials, token) {
     if (file.encoding === "base64" && file.content) {
-      return unseal(decoder.decode(fromBase64(file.content)), password);
+      return unseal(decoder.decode(fromBase64(file.content)), credentials);
     }
     const response = await request(`/git/blobs/${encodeURIComponent(file.sha)}`, token, {
       accept: "application/vnd.github.raw+json",
     });
-    return unseal(await check(response).text(), password);
+    return unseal(await check(response).text(), credentials);
   }
 
   async function ensureBranch(token) {
@@ -140,35 +193,84 @@ const GitBackup = (() => {
     check(created);
   }
 
+  async function upload(credentials, token, buildSnapshot) {
+    let previous = await findBackup(token);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (!previous && credentials.password && [...credentials.password].length < 16) {
+        throw new Error("首次备份请使用至少 16 个字符的密码");
+      }
+      const remote = previous ? await readBackup(previous, credentials, token) : null;
+      const salt = remote?.salt ?? credentials.salt ?? crypto.getRandomValues(new Uint8Array(16));
+      const key = remote?.key ?? await keyForSalt(credentials, salt);
+      const snapshot = buildSnapshot(remote?.data ?? null);
+      if (remote && snapshot === null) {
+        return { count: remote.data.entries.length, key, salt, uploaded: false };
+      }
+      const content = await seal(snapshot, key, salt);
+      if (!previous) await ensureBranch(token);
+      const result = await request(fileEndpoint, token, {
+        method: "PUT",
+        body: { branch, message: "Update taluo backup", content, sha: previous?.sha },
+      });
+      if (result.ok) return { count: snapshot.entries.length, key, salt, uploaded: true };
+      if (result.status !== 409 && result.status !== 422) check(result);
+      const latest = await findBackup(token);
+      if (latest?.sha === previous?.sha) check(result);
+      previous = latest;
+    }
+    throw new Error("其他设备正在更新备份，请稍后重试");
+  }
+
+  function readCredentials() {
+    if (!globalThis.indexedDB || !globalThis.crypto?.subtle) return Promise.resolve(undefined);
+    return deviceSettings("readonly", (store) => store.get("credentials"));
+  }
+
+  async function rememberedToken(credentials) {
+    if (!credentials?.encryptedToken) return "";
+    const { tokenKey, tokenIv, encryptedToken } = credentials;
+    const data = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: tokenIv, additionalData: tokenContext }, tokenKey, encryptedToken
+    );
+    return decoder.decode(data);
+  }
+
   return {
     destination: { repository, branch, path },
-    async save(password, token, buildSnapshot) {
-      validatePassword(password);
-      if (!token) throw new Error("备份到 GitHub 需要有 Contents 写入权限的令牌");
-      let previous = await findBackup(token);
-      if (!previous && [...password].length < 16) throw new Error("首次备份请使用至少 16 个字符的密码");
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const remote = previous ? await readBackup(previous, password, token) : null;
-        const snapshot = buildSnapshot(remote);
-        const content = await seal(snapshot, password);
-        if (!previous) await ensureBranch(token);
-        const result = await request(fileEndpoint, token, {
-          method: "PUT",
-          body: { branch, message: "Update taluo backup", content, sha: previous?.sha },
-        });
-        if (result.ok) return snapshot.entries.length;
-        if (result.status !== 409 && result.status !== 422) check(result);
-        const latest = await findBackup(token);
-        if (latest?.sha === previous?.sha) check(result);
-        previous = latest;
-      }
-      throw new Error("其他设备正在更新备份，请稍后重试");
+    async save(password, token, buildSnapshot, remember) {
+      const credentials = await credentialsForPassword(password, remember);
+      const authToken = token || (remember && await rememberedToken(
+        credentials.key ? credentials : await readCredentials()
+      ));
+      if (!authToken) throw new Error("备份到 GitHub 需要有 Contents 写入权限的令牌");
+      const { count, key, salt, uploaded } = await upload(credentials, authToken, buildSnapshot);
+      const remembered = remember && await rememberCredentials(key, salt, token);
+      return { count, uploaded, remembered };
     },
-    async load(password, token) {
-      validatePassword(password);
+    async saveAutomatically(buildSnapshot) {
+      const credentials = await readCredentials();
+      const token = await rememberedToken(credentials);
+      if (!token) return null;
+      const { count, uploaded } = await upload(credentials, token, buildSnapshot);
+      return { count, uploaded };
+    },
+    async deviceState() {
+      const saved = await readCredentials();
+      return { password: Boolean(saved?.key), token: Boolean(saved?.encryptedToken) };
+    },
+    async forgetAutoBackup() {
+      if (!globalThis.indexedDB) return;
+      await deviceSettings("readwrite", (store) => store.delete("credentials"));
+    },
+    async load(password, token, remember) {
+      const credentials = await credentialsForPassword(password, remember);
       const file = await findBackup(token);
       if (!file) throw new Error("固定位置还没有备份，请先备份一次");
-      return readBackup(file, password, token);
+      const { data, key, salt } = await readBackup(file, credentials, token);
+      const remembered = remember && (
+        (Boolean(credentials.key) && !token) || await rememberCredentials(key, salt, token)
+      );
+      return { data, remembered };
     },
   };
 })();

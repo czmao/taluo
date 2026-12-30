@@ -28,7 +28,7 @@
       <path d="M12 10c-.4-3 1-5.5 4.7-6 .2 2.6-1.6 4.4-4.7 4.5m0 3.8c-1 1.3-1.1 2.8-.5 4.2" />`]],
   ]);
 
-  let { entries, tags: allTags, deleted } = readJournal();
+  let { entries, tags: allTags } = readJournal();
   let selectedLogTags = new Set();
   let selectedEditTags = new Set();
 
@@ -56,7 +56,7 @@
     try {
       const stored = JSON.parse(localStorage.getItem(JOURNAL_KEY));
       if (stored?.version === 1 && Array.isArray(stored.entries) &&
-          Array.isArray(stored.tags) && Array.isArray(stored.deleted)) return stored;
+          Array.isArray(stored.tags)) return stored;
     } catch {
       // Fall back to the original storage keys.
     }
@@ -68,49 +68,55 @@
     };
   }
 
-  function storeJournal(journal = { version: 1, entries, tags: allTags, deleted }) {
+  function storeJournal(journal = { version: 1, entries, tags: allTags }) {
     const sorted = [...journal.entries].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    localStorage.setItem(JOURNAL_KEY, JSON.stringify({ ...journal, entries: sorted }));
+    localStorage.setItem(JOURNAL_KEY, JSON.stringify({
+      version: 1, entries: sorted, tags: journal.tags, deleted: [],
+    }));
     entries = sorted;
     allTags = journal.tags;
-    deleted = journal.deleted;
   }
 
-  function recordVersion(entry) {
-    return Number.isFinite(entry.updatedAt) ? entry.updatedAt : 0;
+  function isNewerRecord(entry, previous) {
+    const edited = Number.isFinite(entry.updatedAt);
+    const previousEdited = Number.isFinite(previous.updatedAt);
+    if (edited || previousEdited) {
+      return edited && (!previousEdited || entry.updatedAt > previous.updatedAt);
+    }
+    return (new Date(entry.timestamp).getTime() || 0) > (new Date(previous.timestamp).getTime() || 0);
   }
 
-  function mergeJournal(local, remote) {
-    if (remote?.version !== 1 || !Array.isArray(remote.entries) ||
-        !Array.isArray(remote.tags) || !Array.isArray(remote.deleted) ||
-        !remote.entries.every((entry) => entry?.id && entry.timestamp &&
-          (entry.tags === undefined || Array.isArray(entry.tags))) ||
-        !remote.tags.every((tag) => typeof tag === "string") ||
-        !remote.deleted.every((entry) => entry?.id && Number.isFinite(entry.updatedAt))) {
+  function validJournal(journal) {
+    return journal?.version === 1 &&
+      Array.isArray(journal.entries) &&
+      Array.isArray(journal.tags) &&
+      journal.entries.every((entry) => entry?.id && entry.timestamp &&
+        (entry.tags === undefined || Array.isArray(entry.tags))) &&
+      journal.tags.every((tag) => typeof tag === "string");
+  }
+
+  function mergeJournal(current, incoming) {
+    if (!validJournal(current) || !validJournal(incoming)) {
       throw new Error("备份数据格式无效");
     }
 
-    const records = new Map();
-    for (const entry of [...remote.entries, ...local.entries]) {
+    const records = new Map(current.entries.map((entry) => [String(entry.id), entry]));
+    const tags = [...new Set([...current.tags, ...incoming.tags])];
+    let changed = tags.length !== current.tags.length;
+    for (const entry of incoming.entries) {
       const id = String(entry.id);
       const previous = records.get(id);
-      if (!previous || recordVersion(entry) >= recordVersion(previous)) records.set(id, entry);
+      if (!previous || isNewerRecord(entry, previous)) {
+        records.set(id, entry);
+        changed = true;
+      }
     }
-
-    const removals = new Map();
-    for (const removal of [...remote.deleted, ...local.deleted]) {
-      const id = String(removal.id);
-      if (!removals.has(id) || removal.updatedAt >= removals.get(id).updatedAt) removals.set(id, removal);
-    }
-    for (const [id, removal] of removals) {
-      const entry = records.get(id);
-      if (entry && removal.updatedAt >= recordVersion(entry)) records.delete(id);
-    }
+    if (!changed) return current;
     return {
       version: 1,
       entries: Array.from(records.values()),
-      tags: [...new Set([...local.tags, ...remote.tags])],
-      deleted: Array.from(removals.values()),
+      tags,
+      deleted: [],
     };
   }
 
@@ -119,10 +125,6 @@
       version: 1,
       entries: entries.filter((entry) => String(entry.id) !== id),
       tags: allTags,
-      deleted: [
-        ...deleted.filter((entry) => String(entry.id) !== id),
-        { id, updatedAt: Date.now() },
-      ],
     });
   }
 
@@ -420,17 +422,21 @@
   }
 
   // ---------- Dedicated Edit Page ----------
+  function scoresForEditing(entry) {
+    return {
+      energy: Math.min(5, Math.max(1, Number(entry.energy) || 3)),
+      mood: Math.min(5, Math.max(1, Number(entry.mood) || 3)),
+      body: Math.min(5, Math.max(1, Number(entry.body) || 3)),
+    };
+  }
+
   function openEditPage(id) {
     const entry = entries.find((e) => e.id === id);
     if (!entry) return;
     $("edit-id").value = entry.id;
     $("edit-time").value = toLocalInputValue(new Date(entry.timestamp));
     $("edit-event").value = entry.event || "";
-    editScores = {
-      energy: Math.min(5, Math.max(1, Number(entry.energy) || 3)),
-      mood: Math.min(5, Math.max(1, Number(entry.mood) || 3)),
-      body: Math.min(5, Math.max(1, Number(entry.body) || 3)),
-    };
+    editScores = scoresForEditing(entry);
     selectedEditTags = new Set(entry.tags || []);
     (entry.tags || []).forEach((t) => {
       if (!allTags.includes(t)) allTags.push(t);
@@ -654,6 +660,84 @@
   }
 
   // ---------- GitHub Backup ----------
+  const AUTO_BACKUP_DISABLED_KEY = "mindbody_auto_backup_disabled_v1";
+  const BACKUP_PENDING_KEY = "mindbody_backup_pending_v1";
+  let backupQueue = Promise.resolve();
+  let automaticBackupRunning = false;
+
+  function autoBackupEnabled() {
+    try {
+      return localStorage.getItem(AUTO_BACKUP_DISABLED_KEY) !== "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function queueBackupWork(task) {
+    const work = backupQueue.then(task);
+    backupQueue = work.catch(() => {});
+    return work;
+  }
+
+  function buildBackupSnapshot(remote) {
+    const local = readJournal();
+    if (!remote) return { ...local, deleted: [] };
+    const merged = mergeJournal(remote, local);
+    return merged === remote ? null : merged;
+  }
+
+  function clearPendingBackup(marker) {
+    if (marker && localStorage.getItem(BACKUP_PENDING_KEY) === marker) {
+      localStorage.removeItem(BACKUP_PENDING_KEY);
+    }
+  }
+
+  function flushAutomaticBackup() {
+    if (automaticBackupRunning || !autoBackupEnabled() || !navigator.onLine ||
+        !localStorage.getItem(BACKUP_PENDING_KEY)) return;
+    automaticBackupRunning = true;
+    let marker;
+
+    queueBackupWork(async () => {
+      marker = localStorage.getItem(BACKUP_PENDING_KEY);
+      if (!marker || !autoBackupEnabled()) return;
+      const result = await GitBackup.saveAutomatically(buildBackupSnapshot);
+      if (!result) return;
+      clearPendingBackup(marker);
+      const label = result.uploaded ? "已自动备份" : "备份已是最新";
+      $("git-backup-status").textContent = `${label}，共 ${result.count} 条记录`;
+      if (result.uploaded) showToast(label);
+    }).catch((error) => {
+      $("git-backup-status").textContent = error instanceof Error ? error.message : "自动备份待重试";
+      showToast("已保存到本地，自动备份待重试");
+    }).finally(() => {
+      automaticBackupRunning = false;
+      const pending = localStorage.getItem(BACKUP_PENDING_KEY);
+      if (marker && pending && pending !== marker) flushAutomaticBackup();
+    });
+  }
+
+  function backupAfterSave() {
+    if (!autoBackupEnabled()) return;
+    try {
+      localStorage.setItem(BACKUP_PENDING_KEY, `${Date.now()}_${Math.random().toString(36).slice(2)}`);
+    } catch {
+      $("git-backup-status").textContent = "无法记录待备份状态，请手动备份";
+      return;
+    }
+    flushAutomaticBackup();
+  }
+
+  async function updateBackupConfig() {
+    const state = autoBackupEnabled() ? await GitBackup.deviceState() : {};
+    const password = $("git-backup-password");
+    const token = $("git-backup-token");
+    password.placeholder = state.password ? "此浏览器已记住" : "首次至少 16 个字符";
+    token.placeholder = state.token ? "此浏览器已记住" : "上传备份时填写";
+    $("git-backup-config").open = !((state.password || password.value) && (state.token || token.value.trim()));
+    return state;
+  }
+
   async function runGitBackup(operation) {
     const status = $("git-backup-status");
     const saveButton = $("btn-git-backup");
@@ -665,23 +749,35 @@
     status.textContent = operation === "save" ? "正在加密备份…" : "正在读取备份…";
 
     try {
-      if (operation === "save") {
-        const count = await GitBackup.save(password, token, (remote) => {
-          const local = readJournal();
-          return remote ? mergeJournal(local, remote) : local;
-        });
-        status.textContent = `备份完成，共 ${count} 条记录`;
-      } else {
-        const remote = await GitBackup.load(password, token);
-        storeJournal(mergeJournal(readJournal(), remote));
-        renderTags("log-tags", selectedLogTags, true);
-        renderFilterTagOptions();
-        renderHistory();
-        renderInsights();
-        status.textContent = `读取完成，本地共 ${entries.length} 条记录`;
-      }
+      await queueBackupWork(async () => {
+        const remember = autoBackupEnabled();
+        if (operation === "save") {
+          const marker = localStorage.getItem(BACKUP_PENDING_KEY);
+          const { count, uploaded, remembered } = await GitBackup.save(password, token, buildBackupSnapshot, remember);
+          const label = uploaded ? "备份完成" : "备份已是最新";
+          const setup = remembered ? "，已开启自动备份" : remember ? "，此浏览器未能记住备份配置" : "";
+          if (remembered) {
+            $("git-backup-password").value = "";
+            $("git-backup-token").value = "";
+          }
+          status.textContent = `${label}，共 ${count} 条记录${setup}`;
+          clearPendingBackup(marker);
+        } else {
+          const { data, remembered } = await GitBackup.load(password, token, remember);
+          storeJournal(mergeJournal(readJournal(), data));
+          if (remembered) $("git-backup-password").value = "";
+          renderTags("log-tags", selectedLogTags, true);
+          renderFilterTagOptions();
+          renderHistory();
+          renderInsights();
+          const setup = password && remember ? remembered ? "，已记住密码" : "，此浏览器未能记住密码" : "";
+          status.textContent = `读取完成，本地共 ${entries.length} 条记录${setup}`;
+        }
+        await updateBackupConfig().catch(() => {});
+      });
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : "操作失败，请稍后重试";
+      $("git-backup-config").open = true;
     } finally {
       saveButton.disabled = false;
       restoreButton.disabled = false;
@@ -744,6 +840,7 @@
       setLogTime(new Date());
       renderTags("log-tags", selectedLogTags, true);
       showToast("已保存");
+      backupAfterSave();
     });
 
     // Add tag modal
@@ -781,24 +878,38 @@
       const id = $("edit-id").value;
       const idx = entries.findIndex((item) => item.id === id);
       if (idx === -1) return;
-      const date = $("edit-time").value ? new Date($("edit-time").value) : new Date(entries[idx].timestamp);
+      const previous = entries[idx];
+      const time = $("edit-time").value;
+      const timestamp = time && time !== toLocalInputValue(new Date(previous.timestamp))
+        ? new Date(time).toISOString()
+        : previous.timestamp;
+      const event = $("edit-event").value.trim();
+      const previousScores = scoresForEditing(previous);
+      const previousTags = previous.tags || [];
+      if (timestamp === previous.timestamp && event === (previous.event || "").trim() &&
+          Object.keys(previousScores).every((dim) => previousScores[dim] === editScores[dim]) &&
+          previousTags.length === selectedEditTags.size &&
+          previousTags.every((tag) => selectedEditTags.has(tag))) {
+        showView("history");
+        return;
+      }
+      const previousVersion = Number.isFinite(previous.updatedAt) ? previous.updatedAt : 0;
       entries[idx] = {
-        ...entries[idx],
-        timestamp: date.toISOString(),
-        updatedAt: Date.now(),
-        event: $("edit-event").value.trim(),
-        energy: editScores.energy,
-        mood: editScores.mood,
-        body: editScores.body,
+        ...previous,
+        timestamp,
+        updatedAt: Math.max(Date.now(), previousVersion + 1),
+        event,
+        ...editScores,
         tags: Array.from(selectedEditTags),
       };
       storeJournal();
       showToast("已修改");
       showView("history");
+      backupAfterSave();
     });
     $("btn-edit-delete").addEventListener("click", () => {
       const id = $("edit-id").value;
-      if (!confirm("删除这条记录？")) return;
+      if (!confirm("从这台设备删除这条记录？")) return;
       deleteEntry(id);
       showToast("已删除");
       showView("history");
@@ -823,14 +934,47 @@
     $("git-backup-path").textContent = destination.path;
     $("btn-git-backup").addEventListener("click", () => runGitBackup("save"));
     $("btn-git-restore").addEventListener("click", () => runGitBackup("restore"));
+    const autoBackupToggle = $("git-auto-backup");
+    autoBackupToggle.checked = autoBackupEnabled();
+    autoBackupToggle.addEventListener("change", async () => {
+      const status = $("git-backup-status");
+      try {
+        if (autoBackupToggle.checked) {
+          localStorage.removeItem(AUTO_BACKUP_DISABLED_KEY);
+          status.textContent = "手动备份成功一次后开启自动备份";
+        } else {
+          localStorage.setItem(AUTO_BACKUP_DISABLED_KEY, "1");
+          await queueBackupWork(() => GitBackup.forgetAutoBackup());
+          status.textContent = "已关闭自动备份";
+        }
+        await updateBackupConfig();
+      } catch {
+        status.textContent = "未能更新自动备份设置";
+        autoBackupToggle.checked = autoBackupEnabled();
+      }
+    });
     const backupModal = $("backup-modal");
-    const openBackup = () => (backupModal.hidden = false);
+    const openBackup = async () => {
+      backupModal.hidden = false;
+      const status = $("git-backup-status");
+      try {
+        const saved = await updateBackupConfig();
+        if (saved.password && saved.token && !status.textContent) {
+          status.textContent = "已开启自动备份";
+        }
+      } catch {
+        if (!status.textContent) status.textContent = "暂时无法读取自动备份设置";
+      }
+    };
     $("btn-open-backup-h").addEventListener("click", openBackup);
     $("btn-open-backup-c").addEventListener("click", openBackup);
     $("btn-close-backup").addEventListener("click", () => (backupModal.hidden = true));
     backupModal.addEventListener("click", (e) => {
       if (e.target === backupModal) backupModal.hidden = true;
     });
+    window.addEventListener("online", flushAutomaticBackup);
+    window.addEventListener("pageshow", flushAutomaticBackup);
+    flushAutomaticBackup();
   }
 
   init();
