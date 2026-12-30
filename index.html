@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="format-detection" content="telephone=no" />
   <title>taluo</title>
-  <link rel="stylesheet" href="styles.css?v=1.1.4" />
+  <link rel="stylesheet" href="styles.css?v=1.1.5" />
 </head>
 <body>
   <svg class="paw-defs" width="0" height="0" aria-hidden="true">
@@ -78,7 +78,7 @@
     <!-- ========== 主页面：只负责快速记 ========== -->
     <section id="view-log" class="view active" aria-label="记录">
       <header class="top-bar">
-        <span class="app-version">v1.1.4</span>
+        <span class="app-version">v1.1.5</span>
         <div class="top-actions">
           <button id="btn-time-pill" class="time-pill" type="button" aria-label="修改时间">
             <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -338,19 +338,6 @@
     </nav>
   </div>
 
-  <!-- 添加标签小弹窗 -->
-  <div id="tag-modal" class="modal-backdrop" hidden>
-    <div class="modal modal-sm" role="dialog" aria-modal="true">
-      <form id="tag-form" class="tag-form">
-        <input id="input-custom-tag" type="text" maxlength="8" placeholder="新标签名" required />
-        <div class="modal-btns">
-          <button id="btn-cancel-tag" class="btn-soft" type="button">取消</button>
-          <button class="btn-primary-sm" type="submit">添加</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- GitHub 备份 -->
   <div id="backup-modal" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
@@ -401,6 +388,6 @@
 
   <script src="backup.js?v=1.1.0"></script>
   <script src="paw-motion.js?v=1.1.2"></script>
-  <script src="app.js?v=1.1.4"></script>
+  <script src="app.js?v=1.1.5"></script>
 </body>
 </html>

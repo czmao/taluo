@@ -341,7 +341,7 @@
   }
 
   // ---------- Tags ----------
-  function renderTags(containerId, selectedSet, allowAdd) {
+  function renderTags(containerId, selectedSet) {
     const box = $(containerId);
     box.innerHTML = "";
     allTags.forEach((tag) => {
@@ -362,21 +362,6 @@
       });
       box.appendChild(btn);
     });
-
-    if (allowAdd) {
-      const addBtn = document.createElement("button");
-      addBtn.type = "button";
-      addBtn.className = "tag-chip tag-add";
-      addBtn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg>';
-      addBtn.setAttribute("aria-label", "新增标签");
-      addBtn.setAttribute("title", "新增标签");
-      addBtn.addEventListener("click", () => {
-        $("input-custom-tag").value = "";
-        $("tag-modal").hidden = false;
-        setTimeout(() => $("input-custom-tag").focus(), 40);
-      });
-      box.appendChild(addBtn);
-    }
   }
 
   function renderFilterTagOptions() {
@@ -456,9 +441,9 @@
                 <span class="h-score c-mood"><i class="dot dot-mood"></i>${entry.mood}</span>
                 <span class="h-score c-body"><i class="dot dot-body"></i>${entry.body}</span>
               </span>
+              ${tagsHTML ? `<span class="h-tags">${tagsHTML}</span>` : ""}
             </div>
             ${entry.event ? `<div class="h-event">${escapeHTML(entry.event)}</div>` : ""}
-            ${tagsHTML ? `<div class="h-tags">${tagsHTML}</div>` : ""}
           </div>
           <svg class="ic ic-sm h-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
         `;
@@ -495,7 +480,7 @@
     renderScorePicker("edit-picker-energy", "energy", editScores);
     renderScorePicker("edit-picker-mood", "mood", editScores);
     renderScorePicker("edit-picker-body", "body", editScores);
-    renderTags("edit-tags", selectedEditTags, false);
+    renderTags("edit-tags", selectedEditTags);
     showView("edit");
   }
 
@@ -684,7 +669,7 @@
           <div>
             <div class="bar-item-head">
               <strong>${escapeHTML(tagLabel(tag))}</strong>
-              <span class="bar-item-meta">${items.length}次</span>
+              <span class="bar-item-meta">${items.length} 个切片</span>
             </div>
             <div class="triple-bars">
               <div class="mini-bar-row">
@@ -816,7 +801,7 @@
           const { data, remembered } = await GitBackup.load(password, token, remember);
           storeJournal(mergeJournal(readJournal(), data));
           if (remembered) $("git-backup-password").value = "";
-          renderTags("log-tags", selectedLogTags, true);
+          renderTags("log-tags", selectedLogTags);
           renderFilterTagOptions();
           renderHistory();
           renderInsights();
@@ -846,7 +831,7 @@
     renderScorePicker("picker-energy", "energy", logScores);
     renderScorePicker("picker-mood", "mood", logScores);
     renderScorePicker("picker-body", "body", logScores);
-    renderTags("log-tags", selectedLogTags, true);
+    renderTags("log-tags", selectedLogTags);
     renderFilterTagOptions();
 
     // Time pill trigger
@@ -888,28 +873,9 @@
       $("input-event").value = "";
       selectedLogTags.clear();
       setLogTime(new Date());
-      renderTags("log-tags", selectedLogTags, true);
+      renderTags("log-tags", selectedLogTags);
       showToast("已保存");
       backupAfterSave();
-    });
-
-    // Add tag modal
-    $("btn-cancel-tag").addEventListener("click", () => ($("tag-modal").hidden = true));
-    $("tag-modal").addEventListener("click", (e) => {
-      if (e.target === $("tag-modal")) $("tag-modal").hidden = true;
-    });
-    $("tag-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const tag = $("input-custom-tag").value.trim();
-      if (!tag) return;
-      if (!allTags.includes(tag)) {
-        allTags.push(tag);
-        storeJournal();
-        renderFilterTagOptions();
-      }
-      selectedLogTags.add(tag);
-      renderTags("log-tags", selectedLogTags, true);
-      $("tag-modal").hidden = true;
     });
 
     // History search
