@@ -155,28 +155,32 @@
   margin-top: 6px;
 }
 
-.tarot-spreads h2 {
-  font-size: 16px;
-  margin: 0 0 8px;
-}
+.tarot-spreads { padding: 8px; }
 
 .tarot-spread-options {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 5px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 14px;
+  background: #f5ead1;
 }
 
 .tarot-spread-options button {
   padding: 6px 3px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #655032;
   font-size: 13px;
   min-height: 44px;
   white-space: nowrap;
 }
 
 .tarot-spread-options [aria-pressed="true"] {
-  background: var(--primary-soft);
-  border-color: #bd8b38;
-  color: var(--primary);
+  background: linear-gradient(180deg, #fff8e4, #ffedbd);
+  color: #704314;
+  box-shadow: 0 1px 3px #77532224, inset 0 0 0 1px #dec184;
 }
 
 #tarot-spread-hint,
@@ -188,7 +192,7 @@
   margin: 0;
 }
 
-#tarot-spread-hint { margin-top: 8px; }
+#tarot-spread-hint { margin: 7px 5px 2px; }
 .tarot-next { text-align: center; }
 .tarot-actions:not(:has(> :not([hidden]))) { display: none; }
 
@@ -242,14 +246,29 @@ html:has(.tarot-preview[open]) { overflow: hidden; }
 .tarot-preview-header {
   grid-column: 1 / -1;
   display: grid;
+  grid-template-columns: minmax(0, 54px) auto minmax(0, 54px);
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 3vw, 18px);
   min-height: 44px;
-  place-items: center;
   text-align: center;
 }
 
+.tarot-preview-header::before,
+.tarot-preview-header::after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a77336);
+}
+
+.tarot-preview-header::after { transform: rotate(180deg); }
+
 .tarot-preview-header h2 {
   margin: 0;
-  font: 700 clamp(20px, 4.5vw, 30px)/1.2 var(--tarot-serif);
+  color: #694422;
+  font: 600 clamp(22px, 5vw, 32px)/1.25 "Songti SC", "STSong", "SimSun", serif;
+  letter-spacing: .12em;
+  text-indent: .12em;
 }
 
 .tarot-preview-header h2:focus { outline: none; }
