@@ -7,9 +7,15 @@
 #view-tarot [hidden] { display: none; }
 
 #tarot-title {
-  color: var(--tarot-ink);
-  font: 700 26px/1.2 var(--tarot-serif);
+  min-width: 0;
   margin: 0;
+}
+
+.tarot-wordmark {
+  display: block;
+  width: clamp(158px, 46vw, 198px);
+  max-width: 100%;
+  height: auto;
 }
 
 .tarot-table {
