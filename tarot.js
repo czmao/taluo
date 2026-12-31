@@ -7,6 +7,14 @@ const Tarot = (() => {
 
   let opened = false;
 
+  function meaningDetails(card, direction, meaning) {
+    return `<span>
+      <span class="tarot-name">${card.name}</span>
+      <span class="tarot-direction">${direction}</span>
+      <span class="tarot-description">${meaning.text}</span>
+    </span>`;
+  }
+
   function open() {
     if (opened) return;
     opened = true;
@@ -18,8 +26,11 @@ const Tarot = (() => {
     const next = document.getElementById("tarot-next");
     const reset = document.getElementById("tarot-reset");
     const continueDraw = document.getElementById("tarot-continue");
-    const download = document.getElementById("tarot-download");
-    const exportStatus = document.getElementById("tarot-export-status");
+    const openPreview = document.getElementById("tarot-open-preview");
+    const preview = document.getElementById("tarot-preview");
+    const previewTitle = document.getElementById("tarot-preview-title");
+    const previewFronts = document.getElementById("tarot-preview-fronts");
+    const previewBacks = document.getElementById("tarot-preview-backs");
     const spreadPanel = document.getElementById("tarot-spreads");
     const spreadOptions = document.getElementById("tarot-spread-options");
     const hint = document.getElementById("tarot-spread-hint");
@@ -70,11 +81,7 @@ const Tarot = (() => {
               <img class="tarot-illustration" src="${artworkPath}${card.id}.webp" width="896" height="1344" alt="">
             </span>
             <span class="tarot-face tarot-meaning" aria-hidden="true">
-              <span>
-                <span class="tarot-name">${card.name}</span>
-                <span class="tarot-direction">${direction}</span>
-                <span class="tarot-description">${meaning.text}</span>
-              </span>
+              ${meaningDetails(card, direction, meaning)}
             </span>
           </span>
         </button>`;
@@ -82,7 +89,7 @@ const Tarot = (() => {
       const position = entry.firstElementChild;
       let flipped = false;
       const result = {
-        card, reversed, meaning, position, read: false,
+        card, reversed, direction, meaning, position, read: false,
         updateLabel() {
           const slot = position.textContent ? `${position.textContent}，` : "";
           const label = flipped
@@ -111,7 +118,7 @@ const Tarot = (() => {
       const count = drawn.length;
       table.hidden = count !== 2;
       continueDraw.hidden = count !== 1;
-      download.hidden = count === 2;
+      openPreview.hidden = count === 2;
       next.hidden = count !== 2;
 
       if (count === 2) next.textContent = "再选一张";
@@ -136,8 +143,7 @@ const Tarot = (() => {
       reading.textContent = "";
       next.hidden = true;
       continueDraw.hidden = true;
-      download.hidden = true;
-      exportStatus.hidden = true;
+      openPreview.hidden = true;
       reset.hidden = true;
       table.hidden = false;
 
@@ -169,38 +175,28 @@ const Tarot = (() => {
 
     continueDraw.addEventListener("click", () => {
       continueDraw.hidden = true;
-      download.hidden = true;
-      exportStatus.hidden = true;
+      openPreview.hidden = true;
       next.textContent = "再选两张";
       next.hidden = false;
       table.hidden = false;
       table.querySelector("button:not(:disabled)").focus();
     });
-    download.addEventListener("click", async () => {
+    openPreview.addEventListener("click", () => {
       const spread = drawn.length === 3 ? TAROT_SPREADS[spreadIndex] : null;
-      const snapshot = {
-        title: spread?.title ?? "单张牌阵",
-        summary: spread?.summarize(drawn.map(({ meaning }) => meaning.theme)),
-        cards: drawn.map(({ card, reversed, meaning }, index) => ({
-          name: card.name,
-          image: `${artworkPath}${card.id}.webp`,
-          reversed,
-          meaning,
-          position: spread?.positions[index] ?? "此刻的提示",
-        })),
-      };
-      download.disabled = true;
-      exportStatus.hidden = true;
-      try {
-        await TarotWallpaper.download(snapshot);
-      } catch (error) {
-        console.error(error);
-        exportStatus.textContent = "壁纸未能生成，请再试一次。";
-        exportStatus.hidden = false;
-      } finally {
-        download.disabled = false;
-      }
+      previewTitle.textContent = spread?.name ?? "此刻的提示";
+      preview.classList.toggle("is-single", drawn.length === 1);
+      previewFronts.innerHTML = drawn.map(({ card, reversed, direction }, index) => `
+        <figure class="tarot-preview-front${reversed ? " is-reversed" : ""}">
+          ${spread ? `<figcaption class="tarot-position">${spread.positions[index]}</figcaption>` : ""}
+          <div class="tarot-preview-card">
+            <img class="tarot-illustration" src="${artworkPath}${card.id}.webp" width="896" height="1344" alt="${card.name}，${direction}">
+          </div>
+        </figure>`).join("");
+      previewBacks.innerHTML = drawn.map(({ card, direction, meaning }) => `
+        <div class="tarot-preview-card tarot-meaning">${meaningDetails(card, direction, meaning)}</div>`).join("");
+      preview.showModal();
     });
+    preview.addEventListener("click", () => preview.close());
     reset.addEventListener("click", () => {
       shuffle();
       table.querySelector("button:not(:disabled)").focus();
