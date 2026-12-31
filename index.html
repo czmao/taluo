@@ -10,7 +10,7 @@
   <meta name="format-detection" content="telephone=no" />
   <title>taluo</title>
   <link rel="stylesheet" href="styles.css?v=1.1.6" />
-  <link rel="stylesheet" href="tarot.css?v=1.2.1" />
+  <link rel="stylesheet" href="tarot.css?v=1.2.2" />
   <link rel="preload" href="assets/tarot/draw-back.webp?v=1.1.11" as="image" type="image/webp" fetchpriority="low" />
 </head>
 <body>
@@ -66,7 +66,7 @@
     <!-- ========== 主页面：只负责快速记 ========== -->
     <section id="view-log" class="view active" aria-label="记录">
       <header class="top-bar">
-        <span class="app-version">v1.2.1</span>
+        <span class="app-version">v1.2.2</span>
         <div class="top-actions">
           <button id="btn-time-pill" class="time-pill" type="button" aria-label="修改时间">
             <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -329,7 +329,7 @@
         <div id="tarot-piles" class="tarot-piles" role="group" aria-label="下方牌堆"></div>
       </div>
       <dialog id="tarot-preview" class="tarot-preview" aria-labelledby="tarot-preview-title">
-        <button class="tarot-preview-close" type="button" aria-label="关闭全屏" title="关闭全屏" autofocus>
+        <button class="tarot-preview-close" type="button" aria-label="关闭全屏" title="关闭全屏">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9.25" />
             <path d="m12 6.8 1.6 3.4 3.7.5-2.7 2.6.6 3.7-3.2-1.8-3.2 1.8.6-3.7-2.7-2.6 3.7-.5Z" />
@@ -337,7 +337,7 @@
         </button>
         <div class="tarot-preview-layout">
           <header class="tarot-preview-header">
-            <h2 id="tarot-preview-title"></h2>
+            <h2 id="tarot-preview-title" tabindex="-1" autofocus></h2>
           </header>
           <div id="tarot-preview-fronts" class="tarot-preview-row" role="group" aria-label="牌面"></div>
           <div id="tarot-preview-backs" class="tarot-preview-row" role="group" aria-label="牌义"></div>

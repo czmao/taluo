@@ -252,6 +252,8 @@ html:has(.tarot-preview[open]) { overflow: hidden; }
   font: 700 clamp(20px, 4.5vw, 30px)/1.2 var(--tarot-serif);
 }
 
+.tarot-preview-header h2:focus { outline: none; }
+
 .tarot-preview-close {
   position: absolute;
   inset: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) auto auto;
